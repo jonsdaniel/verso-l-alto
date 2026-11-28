@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3d2257">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advent">
-<meta name="theme-color" content="#3d2257">
-<title>Advent 2026 · Verso l'Alto</title>
 <link rel="apple-touch-icon" href="../icons/advent-180.png">
 <link rel="icon" type="image/png" href="../icons/advent-180.png">
+<title>Advent 2026 · Verso l'Alto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,10 +15,11 @@
    IDEA: an Advent wreath that lights as the days are kept
    PICTURE: four candles (violet, violet, rose, violet); this week's flame grows with today's boxes
    COLOUR and TYPE: liturgical violet band, rose accent, candle gold; Cormorant Garamond + Source Sans 3
-   LAYOUT: wreath, today's checklist as big tap rows, day strip, totals, group, settings */
+   LAYOUT: wreath, today's boxes, this week's targets, day strip, totals, make-it-yours */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101c);--ink:light-dark(#22172e,#efe8f5);--mute:light-dark(#6e6079,#a99bb5);--band:light-dark(#3d2257,#2a1740);--card:light-dark(#f5f0f8,#211a2b);--line:light-dark(#e4dbea,#33283f);--violet:#6b3fa0;--rose:#c8557a;--gold:#f4b740;--ok:light-dark(#3d2257,#c9a7ef)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 .band{padding:22px max(5vw,16px) 26px;background:var(--band);color:#f3ecf8}
 .wrap{max-width:560px;margin:0 auto}
@@ -31,14 +32,26 @@ h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
 .note{background:var(--card);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}
 .note.warn{border-left:4px solid var(--rose)}
 .list{display:grid;gap:8px}
-.row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
-.row:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.row .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--violet);display:grid;place-items:center}
+.row{display:flex;align-items:stretch;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
 .row.on{background:var(--card);border-color:var(--violet)}
+.tick{flex:1;display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer;border-radius:14px}
+.tick:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--violet);display:grid;place-items:center}
 .row.on .box{background:var(--violet)}
 .row.on .box::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
-.row small{display:block;color:var(--mute);font-size:13px}
-.row[disabled]{opacity:.5;cursor:default}
+.tick small{display:block;color:var(--mute);font-size:13px}
+.tick[disabled]{opacity:.5;cursor:default}
+.how{flex:none;align-self:center;margin-right:10px;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--violet);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.wk{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 10px 10px 14px;border-radius:14px;border:1.5px solid var(--line)}
+.wk.done{background:var(--card);border-color:var(--violet)}
+.wk .lab{flex:1;font-size:17px}
+.wk .lab small{display:block;color:var(--mute);font-size:13px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;max-width:96px;justify-content:flex-end}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--violet)}
+.dots i.f{background:var(--violet)}
+.pm{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.pm.add{background:var(--violet);border-color:var(--violet);color:#fff}
+.pm[disabled]{opacity:.35;cursor:default}
 .strip{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
 .day{flex:none;scroll-snap-align:center;width:48px;padding:6px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
 .day b{display:block;font-size:17px}
@@ -54,16 +67,31 @@ h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
 .board{list-style:none;margin:0;padding:0}
 .board li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .board li span:last-child{color:var(--mute);white-space:nowrap}
-details{border-top:1px solid var(--line);padding-top:12px}
+details{border-top:1px solid var(--line);padding-top:8px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.add{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-input[type=text]{flex:1 1 180px;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
+.opt small{color:var(--mute)}
+.form{display:grid;gap:8px;margin:12px 0}
+.form .two{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=number],select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=text]{width:100%}
+input[type=number]{width:84px}
 .btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--violet);color:#fff;cursor:pointer}
 .ghost{background:transparent;color:var(--rose);border:1.5px solid var(--line)}
 label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
 label.chk input{width:22px;height:22px;accent-color:var(--violet)}
-.cust{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .status{font-size:13px;color:var(--mute);margin-top:14px}
+.sheet{position:fixed;inset:0;background:rgba(20,10,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(5vw,18px) calc(24px + env(safe-area-inset-bottom))}
+.panel h2{font-size:28px}
+.panel ol{padding-left:0;list-style:none;counter-reset:s;margin:12px 0}
+.panel ol li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-top:1px solid var(--line)}
+.panel ol li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-weight:700}
+.panel li b{display:block}
+.panel .rule{background:var(--card);border-radius:12px;padding:12px 14px}
+.panel a{color:var(--violet);font-weight:600}
+.panel .close{float:right}
 @keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.06,.96)}}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.flame{animation:none}}
@@ -80,6 +108,10 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
     <h2 id="dayTitle">Today</h2>
     <div class="list" id="boxes"></div>
   </section>
+  <section class="sec" id="weekSec" style="padding-top:0" hidden>
+    <h2 id="weekTitle">This week</h2>
+    <div class="list" id="weekly"></div>
+  </section>
   <section class="sec" style="padding-top:0">
     <div class="strip" id="strip" aria-label="Days of Advent"></div>
   </section>
@@ -87,46 +119,87 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
     <h2>So far</h2>
     <div class="stats" id="stats"></div>
   </section>
-  
+  <section class="sec" id="groupSec" hidden>
+    <h2>The group</h2>
+    <ul class="board" id="board"></ul>
+  </section>
   <section class="sec">
-    
-    <p class="status" id="status">Your ticks save on this phone only. Tip: in Safari, tap Share, then Add to Home Screen, and always open it from that icon.</p>
+    <details id="setup"><summary>Make it yours</summary>
+      <p style="margin:4px 0 8px;color:var(--mute);font-size:15px">Turn the group's boxes on or off for yourself, or add your own: daily, or a number of times per week.</p>
+      <div id="opts"></div>
+      <form class="form" id="addForm">
+        <input type="text" id="newLabel" maxlength="50" placeholder="e.g. Run, Lift, Call a friend" aria-label="New box name">
+        <div class="two">
+          <select id="newFreq" aria-label="How often"><option value="daily">Every day</option><option value="weekly">Times per week</option></select>
+          <input type="number" id="newTarget" min="1" max="7" value="3" aria-label="Times per week" hidden>
+          <label class="chk" id="skipWrap"><input type="checkbox" id="newSkip"> Not on Sundays</label>
+        </div>
+        <button class="btn" type="submit">Add box</button>
+      </form>
+      <label class="chk" id="shareWrap" hidden><input type="checkbox" id="share"> Show my totals (perfect days, streak) to the group</label>
+    </details>
+    <p class="status" id="status"></p>
   </section>
 </main>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 <script>
 {
-const GROUP=true,LS="advent26-frassati";
+const CFG={cloud:false,board:false,ls:"advent26-frassati"};
 const START=new Date(2026,10,29), DAYS=26;
 const FEASTS={"2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
-const PLAN={1:"Pull + farmer's walk",2:"Q run (short reps)",3:"Push: push-ups, skull crushers, laterals",4:"E run + 6 strides",5:"Plank + suitcase carry",6:"Long easy run, 60–75 min"};
-const BASE=(GROUP?[]:[{id:"train",label:"Training",skipSun:true,hint:d=>PLAN[d.getDay()]+" · amber day: easy run or 1 hard set each · red day: 20–30 min walk"}]).concat([
- {id:"prayer",label:"Morning mental prayer",hint:"No screens before it"},
+const BASE=[
+ {id:"prayer",label:"Morning mental prayer",hint:"At least 10 min · no screens before it",info:"prayer"},
  {id:"rosary",label:"Rosary",hint:"At least 5 decades"},
- {id:"examen",label:"Nightly examen",hint:"No screens after it"},
- {id:"screens",label:"Screen rule kept",hint:"None before morning prayer or after the examen"},
+ {id:"examen",label:"Nightly examen",hint:"No screens after it",info:"examen"},
  {id:"social",label:"No social media"},
  {id:"sugar",label:"No refined sugar",hint:"A little at a party is fine, as little as possible"},
  {id:"fast",label:"Wed/Fri fast",hint:"Bland food, and/or fast and abstinence from animal products",only:[3,5]},
- {id:"checkin",label:"Check-in",hint:"With your partner or the group"}],
- GROUP?[]:[{id:"mind",label:"Mind",hint:"10 min daylight, or phone-away time with family"}]);
+ {id:"checkin",label:"Check-in",hint:"With your partner or the group"}];
+const INFO={
+ prayer:`<h2 id="sheetTitle">Morning mental prayer</h2>
+ <p class="rule"><b>Our rule:</b> at least 10 minutes, before any screen. It can be the Rosary, Lectio Divina, or lectio on spiritual reading (such as <i>The Imitation of Christ</i>).</p>
+ <ol>
+ <li><b>Begin in God's presence</b>Find a quiet spot and set a 10-minute timer. Make the Sign of the Cross and ask the Holy Spirit to help you pray.</li>
+ <li><b>Choose one way</b><i>Rosary:</i> pray slowly, picturing each mystery. <i>Lectio Divina:</i> a short Gospel passage. <i>Spiritual reading:</i> a few lines, such as one short chapter of the <i>Imitation</i>.</li>
+ <li><b>Read slowly, then stop</b>When a word or line catches you, stay there. You don't need to finish the passage.</li>
+ <li><b>Turn it into conversation</b>Talk to God about it as a friend: thanks, questions, struggles. Then be quiet and listen.</li>
+ <li><b>Close with one resolution</b>One small, concrete thing for today. End with an Our Father or a Glory Be.</li>
+ </ol>
+ <p><b>Lectio Divina</b> in four words: <i>read</i> (lectio), <i>reflect</i> (meditatio), <i>respond</i> (oratio), <i>rest</i> (contemplatio).</p>`,
+ examen:`<h2 id="sheetTitle">Nightly examen</h2>
+ <p class="rule"><b>Our rule:</b> the last thing before bed, about 10–15 minutes. No screens after it.</p>
+ <ol>
+ <li><b>Ask for light</b>Ask God to help you see today the way He sees it, not just your own way.</li>
+ <li><b>Give thanks</b>Name today's gifts, including the small ones. The whole day was a gift.</li>
+ <li><b>Review the day</b>Walk back through it with the Holy Spirit: words, actions, thoughts. Notice when you drew close to God and when you drifted.</li>
+ <li><b>Face your shortcomings</b>Name honestly what went wrong, in your day and in you. Ask for forgiveness and healing.</li>
+ <li><b>Look toward tomorrow</b>Ask where you'll need God tomorrow, and ask for that grace. End with an Our Father.</li>
+ </ol>
+ <p>More: <a href="https://www.ignatianspirituality.com/ignatian-prayer/the-examen/" target="_blank" rel="noopener">The Daily Examen (IgnatianSpirituality.com)</a> · <a href="https://catholicexchange.com/the-nightly-examen-the-short-prayer-that-sustains-our-home-and-marriage/" target="_blank" rel="noopener">The nightly examen for home and marriage (Catholic Exchange)</a></p>`};
 const $=id=>document.getElementById(id);
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const monday=d=>{const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m};
 const dates=[...Array(DAYS)].map((_,i)=>new Date(2026,10,29+i));
 const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const tIdx=Math.round((today-START)/864e5);
 let sel=Math.min(Math.max(tIdx,0),DAYS-1);
-let state={checks:{},share:false};
-let db=null,user=null,uid=null,ref=null,mode="loading",writing=false,again=false,timer=null,lastBoard="";
-try{const c=localStorage.getItem(LS);if(c)state=Object.assign(state,JSON.parse(c))}catch(e){}
-const boxesFor=d=>{const w=d.getDay();return BASE.filter(b=>(!b.only||b.only.includes(w))&&!(b.skipSun&&w===0))};
-const done=(d,b)=>!!(state.checks[key(d)]||{})[b.id];
-const frac=d=>{const bs=boxesFor(d);return bs.filter(b=>done(d,b)).length/bs.length};
+const blank=()=>({checks:{},weekly:{},custom:[],hidden:[],share:false});
+let state=blank();
+let db=null,user=null,uid=null,ref=null,mode="local",writing=false,again=false,timer=null,lastBoard="";
+const norm=d=>({checks:d.checks||{},weekly:d.weekly||{},custom:Array.isArray(d.custom)?d.custom:[],hidden:Array.isArray(d.hidden)?d.hidden:[],share:!!d.share});
+try{const c=localStorage.getItem(CFG.ls);if(c)state=norm(JSON.parse(c))}catch(e){}
+const dailyFor=d=>{const w=d.getDay();return BASE.filter(b=>!state.hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat(state.custom.filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)))};
+const weeklyItems=()=>state.custom.filter(c=>c.freq==="weekly");
+const done=(d,id)=>!!(state.checks[key(d)]||{})[id];
+const frac=d=>{const bs=dailyFor(d);return bs.length?bs.filter(b=>done(d,b.id)).length/bs.length:0};
+const wkCount=(d,id)=>+((state.weekly[key(monday(d))]||{})[id]||0);
 const lastOpen=()=>Math.min(tIdx,DAYS-1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function stats(){
-  const n=lastOpen();let perfect=0,rosary=0,fasts=0,fastDays=0;
-  for(let i=0;i<=n;i++){const d=dates[i];if(frac(d)===1)perfect++;if(done(d,{id:"rosary"}))rosary++;if([3,5].includes(d.getDay())){fastDays++;if(done(d,{id:"fast"}))fasts++}}
+  const n=lastOpen();let perfect=0,prayer=0,fasts=0,fastDays=0;
+  for(let i=0;i<=n;i++){const d=dates[i];if(frac(d)===1)perfect++;if(done(d,"prayer")&&done(d,"examen"))prayer++;if([3,5].includes(d.getDay())){fastDays++;if(done(d,"fast"))fasts++}}
   let streak=0,i=n;if(i>=0&&frac(dates[i])<1)i--;for(;i>=0&&frac(dates[i])===1;i--)streak++;
-  return {perfect,rosary,fasts,fastDays,streak,open:Math.max(n+1,0)};
+  return {perfect,prayer,fasts,fastDays,streak,open:Math.max(n+1,0)};
 }
 function flame(x,y,s,lit){
   if(!lit)return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#2b1d36" stroke-width="2"/>`;
@@ -141,61 +214,103 @@ function drawWreath(){
   s+=`<path d="M40 150 q130 22 260 0" stroke="#24452d" stroke-width="10" fill="none" stroke-linecap="round"/>`;
   $("wreath").innerHTML=s;
 }
+const fmt=(d,o)=>d.toLocaleDateString("en-US",o);
 function render(){
   const d=dates[sel],k=key(d),open=sel<=tIdx;
-  const lbl=d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
-  $("dayTitle").textContent=(sel===tIdx?"Today · ":"")+lbl;
+  $("dayTitle").textContent=(sel===tIdx?"Today · ":"")+fmt(d,{weekday:"long",month:"short",day:"numeric"});
   $("sub").textContent=tIdx<0?`Advent begins ${tIdx===-1?"tomorrow":"Sun Nov 29"}`:tIdx>=DAYS?"Advent is complete. Merry Christmas":`Day ${Math.min(tIdx+1,DAYS)} of ${DAYS}`;
   const notes=[];
   if(FEASTS[k])notes.push(`<p class="note">${FEASTS[k]}</p>`);
   if(d.getDay()===0)notes.push(`<p class="note">Sunday is a feast: no fast today.</p>`);
-  if(!open)notes.push(`<p class="note">This day opens on ${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})}.</p>`);
+  if(!open)notes.push(`<p class="note">This day opens on ${fmt(d,{month:"short",day:"numeric"})}.</p>`);
   if(sel===lastOpen()&&sel>0){const y=dates[sel-1],y2=sel>1?dates[sel-2]:null;
-    const miss=boxesFor(y).filter(b=>!done(y,b));
-    const twice=miss.filter(b=>y2&&boxesFor(y2).some(x=>x.id===b.id)&&!done(y2,b));
+    const miss=dailyFor(y).filter(b=>!done(y,b.id));
+    const twice=miss.filter(b=>y2&&dailyFor(y2).some(x=>x.id===b.id)&&!done(y2,b.id));
     if(twice.length)notes.push(`<p class="note warn"><b>Missed twice:</b> ${twice.map(b=>esc(b.label)).join(", ")}. Do the smallest version today.</p>`);
     else if(miss.length)notes.push(`<p class="note warn">Missed yesterday: ${miss.map(b=>esc(b.label)).join(", ")}. Don't miss twice.</p>`)}
   $("notes").innerHTML=notes.join("");
-  $("boxes").innerHTML=boxesFor(d).map(b=>`<button class="row${done(d,b)?" on":""}" data-b="${esc(b.id)}" aria-pressed="${done(d,b)}"${open?"":" disabled"}><span class="box"></span><span>${esc(b.label)}${b.hint?`<small>${esc(typeof b.hint==="function"?b.hint(d):b.hint)}</small>`:""}</span></button>`).join("");
-  $("strip").innerHTML=dates.map((x,i)=>{const f=i<=tIdx?frac(x):0;return `<button class="day${x.getDay()===0?" sun":""}${i===sel?" sel":""}${f===1?" full":f>0?" part":""}" data-i="${i}"${i<=tIdx?"":" disabled"} aria-label="${x.toDateString()}">${x.toLocaleDateString("en-US",{weekday:"short"})}<b>${x.getDate()}</b><i></i></button>`}).join("");
+  $("boxes").innerHTML=dailyFor(d).map(b=>`<div class="row${done(d,b.id)?" on":""}"><button class="tick" data-b="${esc(b.id)}" aria-pressed="${done(d,b.id)}"${open?"":" disabled"}><span class="box"></span><span>${esc(b.label)}${b.hint?`<small>${esc(b.hint)}</small>`:""}</span></button>${b.info?`<button class="how" data-info="${b.info}" aria-label="How to: ${esc(b.label)}">How</button>`:""}</div>`).join("")||`<p class="note">No daily boxes. Add some under "Make it yours."</p>`;
+  const wi=weeklyItems(),m=monday(d),e=new Date(m);e.setDate(m.getDate()+6);
+  $("weekSec").hidden=!wi.length;
+  $("weekTitle").textContent=`Week of ${fmt(m,{month:"short",day:"numeric"})} – ${fmt(e,{month:"short",day:"numeric"})}`;
+  $("weekly").innerHTML=wi.map(c=>{const n=wkCount(d,c.id),t=c.target||1;return `<div class="wk${n>=t?" done":""}"><span class="lab">${esc(c.label)}<small>${n} of ${t} this week</small></span><span class="dots" aria-hidden="true">${[...Array(t)].map((_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}</span><button class="pm" data-w="${esc(c.id)}" data-v="-1" aria-label="Remove one"${n&&open?"":" disabled"}>−</button><button class="pm add" data-w="${esc(c.id)}" data-v="1" aria-label="Add one"${n<t&&open?"":" disabled"}>+</button></div>`}).join("");
+  $("strip").innerHTML=dates.map((x,i)=>{const f=i<=tIdx?frac(x):0;return `<button class="day${x.getDay()===0?" sun":""}${i===sel?" sel":""}${f===1?" full":f>0?" part":""}" data-i="${i}"${i<=tIdx?"":" disabled"} aria-label="${x.toDateString()}">${fmt(x,{weekday:"short"})}<b>${x.getDate()}</b><i></i></button>`}).join("");
   const st=stats();
-  $("stats").innerHTML=[[st.perfect,`perfect of ${st.open}`],[st.streak,"day streak"],[st.rosary,"rosary days"],[st.fasts,`fasts of ${st.fastDays}`]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  
+  $("stats").innerHTML=[[st.perfect,`perfect of ${st.open}`],[st.streak,"day streak"],[st.prayer,"prayer + examen"],[st.fasts,`fasts of ${st.fastDays}`]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("opts").innerHTML=BASE.map(b=>`<label class="opt"><span>${esc(b.label)}</span><input type="checkbox" data-hide="${b.id}" ${state.hidden.includes(b.id)?"":"checked"} style="width:22px;height:22px;accent-color:var(--violet)"></label>`).join("")+state.custom.map((c,i)=>`<div class="opt"><span>${esc(c.label)} <small>${c.freq==="weekly"?`${c.target}× a week`:c.skipSun?"daily, not Sundays":"daily"}</small></span><button class="btn ghost" data-del="${i}">Remove</button></div>`).join("");
+  if(CFG.board){$("shareWrap").hidden=false;$("share").checked=!!state.share}
   drawWreath();
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function status(t){$("status").textContent=t}
-function cache(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+function cache(){try{localStorage.setItem(CFG.ls,JSON.stringify(state))}catch(e){}}
 async function save(){
   cache();
   if(mode!=="cloud"||!ref)return;
   if(writing){again=true;return}
   writing=true;
   try{await ref.set(JSON.parse(JSON.stringify(state)));status("Saved to your Claude account. Private to you.")}
-  catch(e){if(e&&e.code==="invalid_argument"){mode="local";status("Saving on this phone only (this link doesn't let you save to your account).")}else status("Couldn't save just now. Your taps are kept on this phone.")}
+  catch(e){if(e&&e.code==="invalid_argument"){mode="local";status("Saving on this phone only.")}else status("Couldn't save just now. Your taps are kept on this phone.")}
   writing=false;if(again){again=false;save()}
   pushBoard();
 }
 async function pushBoard(){
-  if(!GROUP||mode!=="cloud"||!uid||!db)return;
+  if(!CFG.board||mode!=="cloud"||!uid||!db)return;
   const r=db.doc("board/"+uid);
   try{
     if(!state.share){if(lastBoard!=="off"){await r.delete();lastBoard="off"}return}
-    const st=stats(),body={perfect:st.perfect,streak:st.streak,open:st.open};
-    const j=JSON.stringify(body);if(j===lastBoard)return;
-    await r.set(body);lastBoard=j;
+    const st=stats(),body={perfect:st.perfect,streak:st.streak,open:st.open},j=JSON.stringify(body);
+    if(j===lastBoard)return;await r.set(body);lastBoard=j;
   }catch(e){}
 }
+function openInfo(k){$("panel").innerHTML=`<button class="btn ghost close" id="closeSheet">Close</button>`+INFO[k];$("sheet").hidden=false;$("closeSheet").focus()}
+function closeInfo(){$("sheet").hidden=true}
 document.addEventListener("click",e=>{
+  if(e.target.id==="sheet"||e.target.id==="closeSheet"){closeInfo();return}
+  const inf=e.target.closest("[data-info]");if(inf){openInfo(inf.dataset.info);return}
   const b=e.target.closest("[data-b]");
   if(b&&!b.disabled){const k=key(dates[sel]);const c=Object.assign({},state.checks[k]);c[b.dataset.b]=!c[b.dataset.b];state.checks=Object.assign({},state.checks,{[k]:c});render();save();return}
+  const w=e.target.closest("[data-w]");
+  if(w&&!w.disabled){const mk=key(monday(dates[sel])),c=Object.assign({},state.weekly[mk]),it=state.custom.find(x=>x.id===w.dataset.w);
+    c[w.dataset.w]=Math.max(0,Math.min((it&&it.target)||1,(+c[w.dataset.w]||0)+(+w.dataset.v)));state.weekly=Object.assign({},state.weekly,{[mk]:c});render();save();return}
   const dy=e.target.closest("[data-i]");
   if(dy&&!dy.disabled){sel=+dy.dataset.i;render();return}
+  const del=e.target.closest("[data-del]");
+  if(del){state.custom=state.custom.filter((_,i)=>i!==+del.dataset.del);render();save()}
 });
-
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeInfo()});
+document.addEventListener("change",e=>{
+  const h=e.target.closest("[data-hide]");
+  if(h){const id=h.dataset.hide;state.hidden=h.checked?state.hidden.filter(x=>x!==id):state.hidden.concat([id]);render();save()}
+  if(e.target.id==="newFreq"){const wk=e.target.value==="weekly";$("newTarget").hidden=!wk;$("skipWrap").hidden=wk}
+  if(e.target.id==="share"){state.share=e.target.checked;save()}
+});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newLabel").value.trim();if(!v)return;
+  const wk=$("newFreq").value==="weekly",t=Math.min(7,Math.max(1,parseInt($("newTarget").value,10)||1));
+  state.custom=state.custom.concat([{id:"c"+Date.now().toString(36),label:v,freq:wk?"weekly":"daily",target:wk?t:1,skipSun:!wk&&$("newSkip").checked}]);
+  $("newLabel").value="";$("newSkip").checked=false;render();save()});
 render();
 requestAnimationFrame(()=>{const s=document.querySelector(".day.sel"),st=$("strip");if(s)st.scrollLeft=s.offsetLeft-st.clientWidth/2+s.clientWidth/2});
-
+status(CFG.cloud?"Loading…":"Your ticks save on this phone only. Tip: in Safari, tap Share, then Add to Home Screen, and always open it from that icon.");
+if(CFG.cloud)(async()=>{
+  try{db=await claude.use("db");user=await claude.use("user");uid=user?await user.id():null}catch(e){}
+  if(!db||!uid){status("Saving on this phone only.");return}
+  mode="cloud";ref=db.doc("data/users/"+uid+"/advent");
+  timer=setTimeout(()=>status("Can't reach your saved data yet. Taps are kept on this phone."),10000);
+  ref.onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer);status("Saved to your Claude account. Private to you.")}
+    if(s.exists&&!s.metadata.hasPendingWrites){state=norm(s.data());cache();render()}
+    else if(!s.exists&&!s.metadata.fromCache&&(Object.keys(state.checks).length||state.custom.length))save();
+  },()=>{clearTimeout(timer);mode="local";status("Saving on this phone only.")});
+  if(CFG.board)db.collection("board").onSnapshot(async q=>{
+    const rows=q.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()}));
+    $("groupSec").hidden=!rows.length;if(!rows.length)return;
+    let names={};try{names=await user.profiles(rows.map(r=>r.id))}catch(e){}
+    rows.sort((a,b)=>(b.perfect||0)-(a.perfect||0));
+    const ul=$("board");ul.textContent="";
+    rows.forEach(r=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
+      a.textContent=(names[r.id]&&names[r.id].name)||"Someone";b.textContent=`${+r.perfect||0} perfect · ${+r.streak||0}-day streak`;li.append(a,b);ul.append(li)});
+  },()=>{});
+})();
 }
 </script>
 </body></html>
