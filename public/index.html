@@ -100,7 +100,7 @@ h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
 // To add a tool: put it in its own folder (e.g. /lent-2027/index.html) and add an entry below.
 const TOOLS=[
   {facet:"brotherhood",name:"Check-ins",desc:"Your partner, messages and the group",href:"checkins/",icon:"icons/home-180.png"},
-  {facet:"soul",name:"Advent 2026",desc:"Mental prayer, rosary, examen, no social media, no sugar, Wed/Fri fast, check-in",href:"advent/",icon:"icons/advent-180.png",from:"2026-11-29",to:"2026-12-24",feature:true}
+  {facet:"soul",name:"Advent 2026",desc:"Mental prayer, rosary, examen, no social media, no sugar, Wed/Fri fast, check-in",href:"advent/",icon:"icons/advent-180.png",from:"2026-11-28",to:"2026-12-24",vigil:true,feature:true}
 ];
 const FACETS=[
   {id:"soul",name:"Soul",desc:"Prayer, fasting and the seasons of the Church"},
@@ -113,7 +113,8 @@ const today=new Date();today.setHours(0,0,0,0);
 const day=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const when=t=>{if(!t.from)return "";const f=day(t.from),e=day(t.to),o={month:"short",day:"numeric"};
   if(today<f){const n=Math.round((f-today)/864e5);return n===1?"Starts tomorrow":`Starts ${f.toLocaleDateString("en-US",o)}`}
-  if(today>e)return "Finished";const n=Math.round((today-f)/864e5)+1,tot=Math.round((e-f)/864e5)+1;return `Day ${n} of ${tot}`};
+  if(today>e)return "Finished";const v=t.vigil?1:0,n=Math.round((today-f)/864e5)+1-v,tot=Math.round((e-f)/864e5)+1-v;
+  if(n<1)return new Date().getHours()>=16?"Begun at First Vespers":"Begins at First Vespers tonight";return `Day ${n} of ${tot}`};
 const feat=TOOLS.find(t=>t.feature&&(!t.to||today<=day(t.to)));
 document.getElementById("nowSec").innerHTML=feat?`<h2>Open now</h2><a class="now" href="${esc(feat.href)}"><img class="ic" src="${esc(feat.icon)}" alt=""><div><b>${esc(feat.name)}</b><span>${esc(when(feat))}</span></div><span class="go">Open</span></a>`:"";
 document.getElementById("nowSec").hidden=!feat;

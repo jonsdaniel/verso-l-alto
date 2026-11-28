@@ -38,6 +38,9 @@ const SCHEMA = [
      body TEXT NOT NULL,
      created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE INDEX IF NOT EXISTS messages_pair ON messages (pair, id)`,
+  `CREATE TABLE IF NOT EXISTS coach_links (
+     token TEXT PRIMARY KEY,
+     user_id INTEGER NOT NULL UNIQUE)`,
   `CREATE TABLE IF NOT EXISTS login_fails (
      name_key TEXT NOT NULL,
      at INTEGER NOT NULL)`,
@@ -194,6 +197,17 @@ export default {
         return json({ ok: true }, 200, { "set-cookie": cookie("", 0) });
       }
 
+      // Read-only link a person can hand to their own Claude coach. Revocable; shows only that person's tracker.
+      const cm = path.match(/^\/api\/coach\/([a-f0-9]{48})\/([a-z0-9-]{1,40})$/);
+      if (cm && method === "GET") {
+        const row = await env.DB.prepare(
+          `SELECT u.name, s.data, s.updated_at FROM coach_links c JOIN users u ON u.id = c.user_id
+           LEFT JOIN states s ON s.user_id = c.user_id AND s.tool = ? WHERE c.token = ?`
+        ).bind(cm[2], cm[1]).first();
+        if (!row) return fail(404, "This link is turned off.");
+        return json({ name: row.name, tool: cm[2], updatedAt: row.updated_at, data: row.data ? JSON.parse(row.data) : null });
+      }
+
       const user = await currentUser(request, env);
       if (path === "/api/me" && method === "GET") return json(user ? await me(env, user) : { user: null });
       if (!user) return fail(401, "Please sign in.");
@@ -223,6 +237,22 @@ export default {
           env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(t.id),
         ]);
         return json({ ok: true });
+      }
+
+      if (path === "/api/coach-link") {
+        if (method === "GET") {
+          const row = await env.DB.prepare(`SELECT token FROM coach_links WHERE user_id = ?`).bind(user.id).first();
+          return json({ token: row ? row.token : null });
+        }
+        if (method === "POST") {
+          const token = randomHex(24);
+          await env.DB.prepare(`INSERT INTO coach_links (token, user_id) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET token = excluded.token`).bind(token, user.id).run();
+          return json({ token });
+        }
+        if (method === "DELETE") {
+          await env.DB.prepare(`DELETE FROM coach_links WHERE user_id = ?`).bind(user.id).run();
+          return json({ ok: true });
+        }
       }
 
       // ---- saved tool state ----

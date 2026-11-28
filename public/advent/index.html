@@ -69,6 +69,13 @@ h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
 .board li span:last-child{color:var(--mute);white-space:nowrap}
 details{border-top:1px solid var(--line);padding-top:8px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#setup{border:0;padding:0}
+#setup>summary{list-style:none;justify-content:space-between;padding:0 16px;min-height:52px;border-radius:14px;border:1.5px solid var(--violet);color:var(--violet);font-weight:700}
+#setup>summary::-webkit-details-marker{display:none}
+#setup>summary::after{content:"Open";font-size:14px;padding:4px 12px;border-radius:999px;background:var(--violet);color:#fff}
+#setup[open]>summary::after{content:"Close"}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.quick button{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
 .opt small{color:var(--mute)}
 .form{display:grid;gap:8px;margin:12px 0}
@@ -126,9 +133,19 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
     <ul class="board" id="board"></ul>
   </section>
   <section class="sec">
-    <details id="setup"><summary>Make it yours</summary>
+    <details id="setup"><summary>Make it yours: add or hide boxes</summary>
       <p style="margin:4px 0 8px;color:var(--mute);font-size:15px">Turn the group's boxes on or off for yourself, or add your own: daily, or a number of times per week.</p>
       <div id="opts"></div>
+      <p style="margin:14px 0 4px;font-weight:600">Quick add</p>
+      <div class="quick" id="quick">
+        <button type="button" data-q='{"label":"Workout","freq":"weekly","target":3}'>Workout · 3× a week</button>
+        <button type="button" data-q='{"label":"Run","freq":"weekly","target":3}'>Run · 3× a week</button>
+        <button type="button" data-q='{"label":"Lift","freq":"weekly","target":2}'>Lift · 2× a week</button>
+        <button type="button" data-q='{"label":"Phone-away time with family","freq":"weekly","target":5}'>Phone-away family time · 5× a week</button>
+        <button type="button" data-q='{"label":"In-person time with a friend","freq":"weekly","target":1}'>Time with a friend · 1× a week</button>
+        <button type="button" data-q='{"label":"Spiritual reading","freq":"daily","target":1}'>Spiritual reading · daily</button>
+      </div>
+      <p style="margin:6px 0 0;font-weight:600">Or make your own</p>
       <form class="form" id="addForm">
         <input type="text" id="newLabel" maxlength="50" placeholder="e.g. Run, Lift, Call a friend" aria-label="New box name">
         <div class="two">
@@ -148,8 +165,8 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
 <script>
 {
 const CFG={cloud:false,server:true,board:false,ls:"advent26-frassati"};
-const START=new Date(2026,10,29), DAYS=26;
-const FEASTS={"2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
+const START=new Date(2026,10,28), DAYS=27, VESPERS_HOUR=16; // index 0 = Saturday evening, First Vespers
+const FEASTS={"2026-11-28":"First Vespers of the 1st Sunday of Advent: the season begins tonight. Only the evening boxes count today.","2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
 const BASE=[
  {id:"prayer",label:"Morning mental prayer",hint:"At least 10 min · no screens before it",info:"prayer"},
  {id:"rosary",label:"Rosary",hint:"At least 5 decades"},
@@ -182,51 +199,53 @@ const INFO={
 const $=id=>document.getElementById(id);
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const monday=d=>{const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m};
-const dates=[...Array(DAYS)].map((_,i)=>new Date(2026,10,29+i));
+const dates=[...Array(DAYS)].map((_,i)=>new Date(2026,10,28+i));
 const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const tIdx=Math.round((today-START)/864e5);
+const openIdx=tIdx>0?tIdx:(tIdx===0&&now.getHours()>=VESPERS_HOUR?0:-1);
+const VIGIL=["rosary","examen"];
 let sel=Math.min(Math.max(tIdx,0),DAYS-1);
 const blank=()=>({checks:{},weekly:{},custom:[],hidden:[],share:false});
 let state=blank();
 let db=null,user=null,uid=null,ref=null,mode="local",writing=false,again=false,timer=null,lastBoard="";
 const norm=d=>({checks:d.checks||{},weekly:d.weekly||{},custom:Array.isArray(d.custom)?d.custom:[],hidden:Array.isArray(d.hidden)?d.hidden:[],share:!!d.share});
 try{const c=localStorage.getItem(CFG.ls);if(c)state=norm(JSON.parse(c))}catch(e){}
-const dailyFor=d=>{const w=d.getDay();return BASE.filter(b=>!state.hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat(state.custom.filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)))};
+const dailyFor=d=>{const w=d.getDay();if(key(d)===key(START))return BASE.filter(b=>VIGIL.includes(b.id)&&!state.hidden.includes(b.id));return BASE.filter(b=>!state.hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat(state.custom.filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)))};
 const weeklyItems=()=>state.custom.filter(c=>c.freq==="weekly");
 const done=(d,id)=>!!(state.checks[key(d)]||{})[id];
 const frac=d=>{const bs=dailyFor(d);return bs.length?bs.filter(b=>done(d,b.id)).length/bs.length:0};
 const wkCount=(d,id)=>+((state.weekly[key(monday(d))]||{})[id]||0);
-const lastOpen=()=>Math.min(tIdx,DAYS-1);
+const lastOpen=()=>Math.min(openIdx,DAYS-1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function stats(){
   const n=lastOpen();let perfect=0,prayer=0,fasts=0,fastDays=0;
-  for(let i=0;i<=n;i++){const d=dates[i];if(frac(d)===1)perfect++;if(done(d,"prayer")&&done(d,"examen"))prayer++;if([3,5].includes(d.getDay())){fastDays++;if(done(d,"fast"))fasts++}}
-  let streak=0,i=n;if(i>=0&&frac(dates[i])<1)i--;for(;i>=0&&frac(dates[i])===1;i--)streak++;
-  return {perfect,prayer,fasts,fastDays,streak,open:Math.max(n+1,0)};
+  for(let i=1;i<=n;i++){const d=dates[i];if(frac(d)===1)perfect++;if(done(d,"prayer")&&done(d,"examen"))prayer++;if([3,5].includes(d.getDay())){fastDays++;if(done(d,"fast"))fasts++}}
+  let streak=0,i=n;if(i>=1&&frac(dates[i])<1)i--;for(;i>=1&&frac(dates[i])===1;i--)streak++;
+  return {perfect,prayer,fasts,fastDays,streak,open:Math.max(n,0)};
 }
 function flame(x,y,s,lit){
   if(!lit)return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#2b1d36" stroke-width="2"/>`;
   return `<g class="flame"><path d="M${x} ${y-30*s} C${x+9*s} ${y-16*s} ${x+8*s} ${y} ${x} ${y} C${x-8*s} ${y} ${x-9*s} ${y-16*s} ${x} ${y-30*s}Z" fill="#f4b740"/><path d="M${x} ${y-16*s} C${x+4*s} ${y-8*s} ${x+4*s} ${y} ${x} ${y} C${x-4*s} ${y} ${x-4*s} ${y-8*s} ${x} ${y-16*s}Z" fill="#fff3c4"/></g>`;
 }
 function drawWreath(){
-  const wk=Math.floor(sel/7), f=frac(dates[sel]), cols=["#7b4bb3","#7b4bb3","#e07aa0","#7b4bb3"], xs=[78,136,204,262], hs=[74,78,78,74];
+  const wk=sel===0?0:Math.floor((sel-1)/7), f=frac(dates[sel]), cols=["#7b4bb3","#7b4bb3","#e07aa0","#7b4bb3"], xs=[78,136,204,262], hs=[74,78,78,74];
   let s=`<ellipse cx="170" cy="150" rx="150" ry="16" fill="#1e1029" opacity=".55"/>`;
   for(let i=0;i<14;i++){const a=Math.PI*i/13;s+=`<ellipse cx="${170-140*Math.cos(a)}" cy="${146+6*Math.sin(a)}" rx="26" ry="11" fill="${i%2?"#2f5a3a":"#3d7048"}"/>`}
   xs.forEach((x,i)=>{const h=hs[i],top=140-h;s+=`<rect x="${x-11}" y="${top}" width="22" height="${h}" rx="3" fill="${cols[i]}"/><rect x="${x-11}" y="${top}" width="6" height="${h}" rx="3" fill="#fff" opacity=".18"/>`;
-    const lit=i<wk||(i===wk&&tIdx>=0);const sc=i===wk?0.55+0.6*f:0.8;s+=flame(x,top-2,sc,lit)});
+    const lit=i<wk||(i===wk&&openIdx>=0&&sel<=openIdx);const sc=i===wk?0.55+0.6*f:0.8;s+=flame(x,top-2,sc,lit)});
   s+=`<path d="M40 150 q130 22 260 0" stroke="#24452d" stroke-width="10" fill="none" stroke-linecap="round"/>`;
   $("wreath").innerHTML=s;
 }
 const fmt=(d,o)=>d.toLocaleDateString("en-US",o);
 function render(){
-  const d=dates[sel],k=key(d),open=sel<=tIdx;
-  $("dayTitle").textContent=(sel===tIdx?"Today · ":"")+fmt(d,{weekday:"long",month:"short",day:"numeric"});
-  $("sub").textContent=tIdx<0?`Advent begins ${tIdx===-1?"tomorrow":"Sun Nov 29"}`:tIdx>=DAYS?"Advent is complete. Merry Christmas":`Day ${Math.min(tIdx+1,DAYS)} of ${DAYS}`;
+  const d=dates[sel],k=key(d),open=sel<=openIdx;
+  $("dayTitle").textContent=(sel===tIdx?"Today · ":"")+fmt(d,{weekday:"long",month:"short",day:"numeric"})+(sel===0?" · First Vespers":"");
+  $("sub").textContent=tIdx<0?"Advent begins at First Vespers, Sat Nov 28":tIdx===0?(openIdx===0?"First Vespers: Advent has begun":"Advent begins at First Vespers this evening"):tIdx>=DAYS?"Advent is complete. Merry Christmas":`Day ${tIdx} of ${DAYS-1}`;
   const notes=[];
   if(FEASTS[k])notes.push(`<p class="note">${FEASTS[k]}</p>`);
   if(d.getDay()===0)notes.push(`<p class="note">Sunday is a feast: no fast today.</p>`);
-  if(!open)notes.push(`<p class="note">This day opens on ${fmt(d,{month:"short",day:"numeric"})}.</p>`);
-  if(sel===lastOpen()&&sel>0){const y=dates[sel-1],y2=sel>1?dates[sel-2]:null;
+  if(!open)notes.push(`<p class="note">${sel===0?"Opens at 4 PM for First Vespers.":`This day opens on ${fmt(d,{month:"short",day:"numeric"})}.`}</p>`);
+  if(sel===lastOpen()&&sel>1){const y=dates[sel-1],y2=sel>1?dates[sel-2]:null;
     const miss=dailyFor(y).filter(b=>!done(y,b.id));
     const twice=miss.filter(b=>y2&&dailyFor(y2).some(x=>x.id===b.id)&&!done(y2,b.id));
     if(twice.length)notes.push(`<p class="note warn"><b>Missed twice:</b> ${twice.map(b=>esc(b.label)).join(", ")}. Do the smallest version today.</p>`);
@@ -237,7 +256,7 @@ function render(){
   $("weekSec").hidden=!wi.length;
   $("weekTitle").textContent=`Week of ${fmt(m,{month:"short",day:"numeric"})} – ${fmt(e,{month:"short",day:"numeric"})}`;
   $("weekly").innerHTML=wi.map(c=>{const n=wkCount(d,c.id),t=c.target||1;return `<div class="wk${n>=t?" done":""}"><span class="lab">${esc(c.label)}<small>${n} of ${t} this week</small></span><span class="dots" aria-hidden="true">${[...Array(t)].map((_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}</span><button class="pm" data-w="${esc(c.id)}" data-v="-1" aria-label="Remove one"${n&&open?"":" disabled"}>−</button><button class="pm add" data-w="${esc(c.id)}" data-v="1" aria-label="Add one"${n<t&&open?"":" disabled"}>+</button></div>`}).join("");
-  $("strip").innerHTML=dates.map((x,i)=>{const f=i<=tIdx?frac(x):0;return `<button class="day${x.getDay()===0?" sun":""}${i===sel?" sel":""}${f===1?" full":f>0?" part":""}" data-i="${i}"${i<=tIdx?"":" disabled"} aria-label="${x.toDateString()}">${fmt(x,{weekday:"short"})}<b>${x.getDate()}</b><i></i></button>`}).join("");
+  $("strip").innerHTML=dates.map((x,i)=>{const f=i<=openIdx?frac(x):0;return `<button class="day${x.getDay()===0?" sun":""}${i===sel?" sel":""}${f===1?" full":f>0?" part":""}" data-i="${i}"${i<=openIdx||i===0&&tIdx===0?"":" disabled"} aria-label="${x.toDateString()}">${fmt(x,{weekday:"short"})}<b>${x.getDate()}</b><i></i></button>`}).join("");
   const st=stats();
   $("stats").innerHTML=[[st.perfect,`perfect of ${st.open}`],[st.streak,"day streak"],[st.prayer,"prayer + examen"],[st.fasts,`fasts of ${st.fastDays}`]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("opts").innerHTML=BASE.map(b=>`<label class="opt"><span>${esc(b.label)}</span><input type="checkbox" data-hide="${b.id}" ${state.hidden.includes(b.id)?"":"checked"} style="width:22px;height:22px;accent-color:var(--violet)"></label>`).join("")+state.custom.map((c,i)=>`<div class="opt"><span>${esc(c.label)} <small>${c.freq==="weekly"?`${c.target}× a week`:c.skipSun?"daily, not Sundays":"daily"}</small></span><button class="btn ghost" data-del="${i}">Remove</button></div>`).join("");
@@ -290,6 +309,8 @@ document.addEventListener("click",e=>{
     c[w.dataset.w]=Math.max(0,Math.min((it&&it.target)||1,(+c[w.dataset.w]||0)+(+w.dataset.v)));state.weekly=Object.assign({},state.weekly,{[mk]:c});render();save();return}
   const dy=e.target.closest("[data-i]");
   if(dy&&!dy.disabled){sel=+dy.dataset.i;render();return}
+  const q=e.target.closest("[data-q]");
+  if(q){const o=JSON.parse(q.dataset.q);state.custom=state.custom.concat([{id:"c"+Date.now().toString(36),label:o.label,freq:o.freq,target:o.target,skipSun:false}]);render();save();q.textContent="Added ✓";return}
   const del=e.target.closest("[data-del]");
   if(del){state.custom=state.custom.filter((_,i)=>i!==+del.dataset.del);render();save()}
 });

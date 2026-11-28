@@ -82,6 +82,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
         <form id="pwForm"><input type="password" id="oldPw" placeholder="Current password" autocomplete="current-password"><input type="password" id="newPw" placeholder="New password (8+ characters)" autocomplete="new-password"><button class="btn ghost" type="submit">Change password</button></form>
         <div id="adminBox" hidden style="margin-top:14px"><p style="margin:0" class="muted">Admin: give someone a temporary password</p>
           <form id="resetForm"><input id="rName" placeholder="Their name" autocomplete="off"><input id="rPw" placeholder="Temporary password (8+)" autocomplete="off"><button class="btn ghost" type="submit">Set temporary password</button></form></div>
+        <div style="margin-top:14px"><p style="margin:0;font-weight:600">Private link for your AI coach</p>
+          <p class="muted" style="margin:2px 0 6px;font-size:14px">A read-only link to your Advent ticks, for a coaching assistant like Claude. Anyone with it can see your ticks, so only give it to your own assistant. Turn it off anytime.</p>
+          <div id="coachBox"></div></div>
         <p class="err" id="accErr" hidden></p>
         <button class="link" id="logout">Sign out</button>
       </details>
@@ -123,7 +126,7 @@ async function renderPartner(members){
 function advent(st){
   if(!st)return `<p class="muted" style="margin:8px 0 0">Nothing ticked yet.</p>`;
   const k=VLA.localDate(today),day=(st.checks||{})[k]||{},w=today.getDay(),hidden=st.hidden||[];
-  const daily=BASE.filter(b=>!hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat((st.custom||[]).filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)));
+  const daily=k==="2026-11-28"?BASE.filter(b=>["rosary","examen"].includes(b.id)&&!hidden.includes(b.id)):BASE.filter(b=>!hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat((st.custom||[]).filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)));
   const wk=(st.custom||[]).filter(c=>c.freq==="weekly"),wc=(st.weekly||{})[VLA.localDate(monday(today))]||{};
   const n=daily.filter(b=>day[b.id]).length;
   return `<p style="margin:6px 0 0" class="muted">${n} of ${daily.length} done today</p><ul class="ticks">${daily.map(b=>`<li><i class="${day[b.id]?"y":""}"></i>${esc(b.label)}</li>`).join("")}</ul>${wk.length?`<p style="margin:12px 0 2px;font-weight:600">This week</p>${wk.map(c=>`<div class="wkline"><span>${esc(c.label)}</span><span class="muted">${+wc[c.id]||0} of ${+c.target||1}</span></div>`).join("")}`:""}`;
@@ -153,7 +156,19 @@ document.addEventListener("click",async e=>{
 $("logout").onclick=async()=>{await VLA.api("/api/logout",{method:"POST",body:{}}).catch(()=>{});location.href="/"};
 $("pwForm").addEventListener("submit",async e=>{e.preventDefault();err("accErr");try{await VLA.api("/api/password",{method:"POST",body:{oldPassword:$("oldPw").value,newPassword:$("newPw").value}});$("oldPw").value=$("newPw").value="";err("accErr","Password changed.")}catch(x){err("accErr",x)}});
 $("resetForm").addEventListener("submit",async e=>{e.preventDefault();err("accErr");try{await VLA.api("/api/admin/reset",{method:"POST",body:{name:$("rName").value,password:$("rPw").value}});err("accErr",`Done. Tell them to sign in with that password and change it.`);$("rName").value=$("rPw").value=""}catch(x){err("accErr",x)}});
-load();
+async function coach(action){
+  const box=$("coachBox");
+  try{
+    const r=action?await VLA.api("/api/coach-link",{method:action}):await VLA.api("/api/coach-link");
+    const tok=action==="DELETE"?null:r.token;
+    if(tok){const url=location.origin+"/api/coach/"+tok+"/advent";
+      box.innerHTML=`<input readonly id="coachUrl" value="${esc(url)}"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="cCopy" type="button">Copy link</button><button class="btn ghost" id="cOff" type="button">Turn off</button></span>`;
+      $("cCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("cCopy").textContent="Copied"}catch(e){$("coachUrl").select()}};
+      $("cOff").onclick=()=>coach("DELETE");
+    }else{box.innerHTML=`<button class="btn ghost" id="cOn" type="button">Create link</button>`;$("cOn").onclick=()=>coach("POST")}
+  }catch(x){err("accErr",x)}
+}
+load().then(()=>{if(ME&&ME.user)coach()});
 }
 </script>
 </body></html>
