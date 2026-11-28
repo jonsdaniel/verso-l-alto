@@ -100,7 +100,10 @@ const START=new Date(2026,10,29), DAYS=26;
 const FEASTS={"2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
 const PLAN={1:"Pull + farmer's walk",2:"Q run (short reps)",3:"Push: push-ups, skull crushers, laterals",4:"E run + 6 strides",5:"Plank + suitcase carry",6:"Long easy run, 60–75 min"};
 const BASE=(GROUP?[]:[{id:"train",label:"Training",skipSun:true,hint:d=>PLAN[d.getDay()]+" · amber day: easy run or 1 hard set each · red day: 20–30 min walk"}]).concat([
+ {id:"prayer",label:"Morning mental prayer",hint:"No screens before it"},
  {id:"rosary",label:"Rosary",hint:"At least 5 decades"},
+ {id:"examen",label:"Nightly examen",hint:"No screens after it"},
+ {id:"screens",label:"Screen rule kept",hint:"None before morning prayer or after the examen"},
  {id:"social",label:"No social media"},
  {id:"sugar",label:"No refined sugar",hint:"A little at a party is fine, as little as possible"},
  {id:"fast",label:"Wed/Fri fast",hint:"Bland food, and/or fast and abstinence from animal products",only:[3,5]},
