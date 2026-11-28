@@ -2,15 +2,19 @@
 
 "To the heights" — tools for the Frassati brothers to climb higher in soul, body, mind and brotherhood.
 
-Plain static HTML: no build step, no accounts. Each tool saves its data on the user's own phone (browser storage).
+Static pages in `public/`, plus a small Cloudflare Worker (`src/worker.js`) for accounts, saved progress, check-in partners and partner messages, stored in Cloudflare D1. The database tables create themselves on first use.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `/` | Home page listing every tool, grouped by facet |
-| `/advent/` | Advent 2026 daily checklist (Nov 29 – Dec 24) |
-| `/icons/` | Home-screen icons (180×180 PNG) |
+| `public/index.html` | Home page listing every tool, grouped by facet |
+| `public/advent/` | Advent 2026 checklist (Nov 29 – Dec 24); saves to your account when signed in, otherwise on the phone |
+| `public/checkins/` | Check-in partner, partner messages, the group list, account settings |
+| `public/login/` | Sign in / create account (name + password + group code) |
+| `public/app.js` | Shared helpers (`VLA.api`, `VLA.me`) |
+| `src/worker.js` | API under `/api/*` |
+| `wrangler.jsonc` | Worker config: assets, D1 binding |
 
 ## Adding a tool
 
@@ -20,8 +24,12 @@ Plain static HTML: no build step, no accounts. Each tool saves its data on the u
    - `facet`: `soul`, `body`, `mind` or `brotherhood`
    - `from`/`to` (optional): shows "Starts…" / "Day N of M"
    - `feature: true` puts it under "Open now" until `to` passes
-3. Use a unique `localStorage` key in the tool so tools don't overwrite each other.
+3. Save per-person data with `PUT /api/state/<tool-name>` and load it with `GET /api/state/<tool-name>` (any JSON object up to 64 KB). Keep a `localStorage` copy so the tool still works signed out or offline.
 
 ## Hosting
 
-Cloudflare Pages connected to this repo: framework preset **None**, build command empty, output directory `/`.
+Cloudflare Workers, connected to this repo (pushes to `main` deploy automatically). Needs:
+- the D1 database `verso-l-alto` (ID in `wrangler.jsonc`)
+- a secret `GROUP_CODE` (Settings → Variables and Secrets): the phrase people need to create an account
+
+The first person to create an account is the admin and can set temporary passwords for anyone who forgets theirs (Check-ins → Your account).

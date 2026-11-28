@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#232c57">
+<link rel="apple-touch-icon" href="/icons/home-180.png">
+<link rel="icon" type="image/png" href="/icons/home-180.png">
+<title>Sign in · Verso l'Alto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain and welcoming — the trailhead register
+   IDEA: signing the logbook at the trailhead
+   PICTURE: the form itself, under the indigo band
+   COLOUR and TYPE: dawn indigo, snow, alpenglow; Cormorant Garamond + Source Sans 3
+   LAYOUT: band with title, then one calm column: tabs, fields, button */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12162b);--ink:light-dark(#1b2140,#eef0fa);--mute:light-dark(#5d6488,#a6abc8);--card:light-dark(#f2f3f9,#1b2140);--line:light-dark(#d9dcea,#2f365e);--glow:#e8836b;--sky:#232c57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+.band{background:var(--sky);color:#f7f5f2;padding:22px max(5vw,18px) 26px}
+.wrap{max-width:440px;margin:0 auto}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 2px;color:#d7dbf0;text-decoration:none;font-weight:600;font-size:15px}
+h1{font:700 38px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+.band p{margin:6px 0 0;color:#d7dbf0}
+main{padding:22px max(5vw,18px) 40px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:5px;border-radius:14px;margin-bottom:18px}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.btn{width:100%;margin-top:20px;min-height:50px;border:0;border-radius:12px;background:var(--glow);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn[disabled]{opacity:.6}
+.err{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fdecea,#3a1f24);color:light-dark(#8a2b1e,#ffc9bf)}
+.fine{color:var(--mute);font-size:14px;margin-top:18px}
+</style></head><body>
+<header class="band"><div class="wrap">
+  <a class="home" href="/">← Verso l'Alto</a>
+  <h1>Sign in</h1>
+  <p>One account for every tool, so your progress follows you and your partner can see it.</p>
+</div></header>
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tIn" aria-selected="true">Sign in</button>
+    <button role="tab" id="tUp" aria-selected="false">Create account</button>
+  </div>
+  <form id="form" novalidate>
+    <label for="name">Name <small>· how the guys know you</small></label>
+    <input id="name" autocomplete="username" autocapitalize="words" maxlength="40" required>
+    <label for="pw">Password <small id="pwHint" hidden>· at least 8 characters</small></label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div id="upOnly" hidden>
+      <label for="pw2">Password again</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+      <label for="code">Group code <small>· ask Jonathan</small></label>
+      <input id="code" autocomplete="off" autocapitalize="none">
+    </div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" id="go" type="submit">Sign in</button>
+  </form>
+  <p class="fine">Forgot your password? Ask Jonathan to set a temporary one.</p>
+</main>
+<script src="/app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let up=false;
+const next=(()=>{const n=new URLSearchParams(location.search).get("next")||"/";return /^\/[a-z0-9\-\/]*$/i.test(n)?n:"/"})();
+function setMode(u){up=u;$("tIn").setAttribute("aria-selected",!u);$("tUp").setAttribute("aria-selected",u);$("upOnly").hidden=!u;$("pwHint").hidden=!u;
+  $("go").textContent=u?"Create account":"Sign in";$("pw").autocomplete=u?"new-password":"current-password";$("err").hidden=true}
+$("tIn").onclick=()=>setMode(false);$("tUp").onclick=()=>setMode(true);
+if(location.hash==="#create")setMode(true);
+VLA.me().then(m=>{if(m.user)location.replace(next)});
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("err");err.hidden=true;
+  const name=$("name").value.trim(),password=$("pw").value;
+  if(!name||!password){err.textContent="Enter your name and password.";err.hidden=false;return}
+  if(up&&password!==$("pw2").value){err.textContent="The two passwords don't match.";err.hidden=false;return}
+  $("go").disabled=true;
+  try{
+    await VLA.api(up?"/api/signup":"/api/login",{method:"POST",body:up?{name,password,code:$("code").value}:{name,password}});
+    location.replace(next);
+  }catch(x){err.textContent=x.error;err.hidden=false;$("go").disabled=false}
+});
+}
+</script>
+</body></html>

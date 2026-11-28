@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#232c57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-ins">
+<link rel="apple-touch-icon" href="/icons/home-180.png">
+<link rel="icon" type="image/png" href="/icons/home-180.png">
+<title>Check-ins · Verso l'Alto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brotherly, direct — two men keeping each other honest
+   IDEA: a rope team; partners are tied in together on the climb
+   PICTURE: the partner card with his day laid out, then the conversation
+   COLOUR and TYPE: dawn indigo, snow, alpenglow; Cormorant Garamond + Source Sans 3
+   LAYOUT: band, partner (or how to get one), messages, the group, account */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12162b);--ink:light-dark(#1b2140,#eef0fa);--mute:light-dark(#5d6488,#a6abc8);--card:light-dark(#f2f3f9,#1b2140);--line:light-dark(#d9dcea,#2f365e);--glow:#e8836b;--sky:#232c57;--violet:#6b3fa0;--me:light-dark(#232c57,#3b4580)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--sky);color:#f7f5f2;padding:22px max(5vw,18px) 24px}
+.wrap{max-width:560px;margin:0 auto}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 2px;color:#d7dbf0;text-decoration:none;font-weight:600;font-size:15px}
+h1{font:700 38px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+.band p{margin:6px 0 0;color:#d7dbf0}
+h2{font:700 25px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.sec{padding:20px max(5vw,18px)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.muted{color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--glow);color:#fff;font:inherit;font-weight:700;cursor:pointer;flex:none}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.link{background:none;border:0;color:var(--mute);font:inherit;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.ticks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.ticks li{display:flex;gap:10px;align-items:center}
+.ticks i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--violet);display:grid;place-items:center}
+.ticks i.y{background:var(--violet)}
+.ticks i.y::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.wkline{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:3px 0}
+.thread{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 0 10px}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:var(--me);color:#fff}
+.msg small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+.compose{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;max-height:140px;resize:none}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;margin:4px 0 8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:8px}
+.dot.on{background:var(--glow)}
+.err{padding:10px 14px;border-radius:12px;background:light-dark(#fdecea,#3a1f24);color:light-dark(#8a2b1e,#ffc9bf);margin:8px 0}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style></head><body>
+<header class="band"><div class="wrap">
+  <a class="home" href="/">← Verso l'Alto</a>
+  <h1>Check-ins</h1>
+  <p id="hello">Your partner, your messages, and the group.</p>
+</div></header>
+<main class="wrap">
+  <section class="sec" id="signedOut" hidden>
+    <div class="card"><p style="margin-top:0">Sign in to pick a check-in partner and message him.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/login/?next=/checkins/">Sign in or create account</a></div>
+  </section>
+  <div id="app" hidden>
+    <section class="sec" id="partnerSec"></section>
+    <section class="sec" id="msgSec" hidden style="padding-top:0">
+      <h2>Messages</h2>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="compose" id="compose"><textarea id="body" rows="1" maxlength="2000" placeholder="How did today go?" aria-label="Message"></textarea><button class="btn" type="submit">Send</button></form>
+      <p class="err" id="msgErr" hidden></p>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <h2>The group</h2>
+      <p class="muted" style="margin:0 0 6px;font-size:15px">Who's on the climb. An orange dot means they've ticked something today.</p>
+      <div id="group"></div>
+    </section>
+    <section class="sec" style="padding-top:0">
+      <details><summary>Your account</summary>
+        <p class="muted" id="who"></p>
+        <form id="pwForm"><input type="password" id="oldPw" placeholder="Current password" autocomplete="current-password"><input type="password" id="newPw" placeholder="New password (8+ characters)" autocomplete="new-password"><button class="btn ghost" type="submit">Change password</button></form>
+        <div id="adminBox" hidden style="margin-top:14px"><p style="margin:0" class="muted">Admin: give someone a temporary password</p>
+          <form id="resetForm"><input id="rName" placeholder="Their name" autocomplete="off"><input id="rPw" placeholder="Temporary password (8+)" autocomplete="off"><button class="btn ghost" type="submit">Set temporary password</button></form></div>
+        <p class="err" id="accErr" hidden></p>
+        <button class="link" id="logout">Sign out</button>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=VLA.esc;
+const BASE=[{id:"prayer",label:"Morning mental prayer"},{id:"rosary",label:"Rosary"},{id:"examen",label:"Nightly examen"},{id:"social",label:"No social media"},{id:"sugar",label:"No refined sugar"},{id:"fast",label:"Wed/Fri fast",only:[3,5]},{id:"checkin",label:"Check-in"}];
+let ME=null,lastId=0,pollT=null;
+const today=new Date();today.setHours(0,0,0,0);
+const monday=d=>{const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m};
+function err(id,x){const e=$(id);e.textContent=x?x.error||x:"";e.hidden=!x}
+async function load(){
+  ME=await VLA.me(true);
+  if(!ME.user){$("signedOut").hidden=false;$("app").hidden=true;if(ME.offline)$("signedOut").firstElementChild.firstElementChild.textContent="Can't reach the server right now.";return}
+  $("signedOut").hidden=true;$("app").hidden=false;
+  $("hello").textContent=`Signed in as ${ME.user.name}.`;$("who").textContent=`Signed in as ${ME.user.name}.`;$("adminBox").hidden=!ME.user.admin;
+  const g=await VLA.api("/api/group?date="+VLA.localDate()).catch(()=>({members:[]}));
+  $("group").innerHTML=g.members.map(m=>`<div class="row"><span><span class="dot${m.today?" on":""}"></span>${esc(m.name)}${m.id===ME.user.id?" <span class='muted'>(you)</span>":""}</span></div>`).join("")||`<p class="muted">No one yet.</p>`;
+  await renderPartner(g.members);
+}
+async function renderPartner(members){
+  const s=$("partnerSec");
+  if(ME.partner){
+    let st=null;try{st=(await VLA.api("/api/partner/state/advent")).data}catch(e){}
+    s.innerHTML=`<h2>Your partner</h2><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:20px">${esc(ME.partner.name)}</b><span class="muted" style="font-size:14px">Today, Advent</span></div>${advent(st)}</div><p style="margin:6px 0 0"><button class="link" id="unpair">Remove partner</button></p>`;
+    $("unpair").onclick=async()=>{if(!$("unpair").dataset.sure){$("unpair").dataset.sure=1;$("unpair").textContent=`Tap again to remove ${ME.partner.name}`;return}await VLA.api("/api/partner/remove",{method:"POST",body:{}});stopPoll();load()};
+    $("msgSec").hidden=false;startPoll();return;
+  }
+  $("msgSec").hidden=true;stopPoll();
+  const inc=ME.incoming.map(u=>`<div class="row"><span><b>${esc(u.name)}</b> wants to be your partner</span><span style="display:flex;gap:6px"><button class="btn" data-acc="${u.id}">Accept</button><button class="btn ghost" data-dec="${u.id}">No</button></span></div>`).join("");
+  const out=ME.outgoing.map(u=>`<div class="row"><span class="muted">Waiting on <b>${esc(u.name)}</b> to accept</span><button class="btn ghost" data-dec="${u.id}">Cancel</button></div>`).join("");
+  const others=members.filter(m=>m.id!==ME.user.id&&!ME.outgoing.some(o=>o.id===m.id)&&!ME.incoming.some(o=>o.id===m.id));
+  s.innerHTML=`<h2>Your partner</h2>${inc||out?`<div class="card" style="margin-bottom:12px">${inc}${out}</div>`:""}<div class="card"><p style="margin:0 0 4px">Pick your check-in partner. Once he accepts, you'll see each other's day and can message here.</p>${others.map(m=>`<div class="row"><span>${esc(m.name)}</span><button class="btn ghost" data-req="${m.id}">Ask</button></div>`).join("")||`<p class="muted">No one else has signed up yet. Send the guys the link.</p>`}</div><p class="err" id="pErr" hidden></p>`;
+}
+function advent(st){
+  if(!st)return `<p class="muted" style="margin:8px 0 0">Nothing ticked yet.</p>`;
+  const k=VLA.localDate(today),day=(st.checks||{})[k]||{},w=today.getDay(),hidden=st.hidden||[];
+  const daily=BASE.filter(b=>!hidden.includes(b.id)&&(!b.only||b.only.includes(w))).concat((st.custom||[]).filter(c=>c.freq!=="weekly"&&!(c.skipSun&&w===0)));
+  const wk=(st.custom||[]).filter(c=>c.freq==="weekly"),wc=(st.weekly||{})[VLA.localDate(monday(today))]||{};
+  const n=daily.filter(b=>day[b.id]).length;
+  return `<p style="margin:6px 0 0" class="muted">${n} of ${daily.length} done today</p><ul class="ticks">${daily.map(b=>`<li><i class="${day[b.id]?"y":""}"></i>${esc(b.label)}</li>`).join("")}</ul>${wk.length?`<p style="margin:12px 0 2px;font-weight:600">This week</p>${wk.map(c=>`<div class="wkline"><span>${esc(c.label)}</span><span class="muted">${+wc[c.id]||0} of ${+c.target||1}</span></div>`).join("")}`:""}`;
+}
+function fmtTime(iso){const d=new Date(iso);const same=d.toDateString()===new Date().toDateString();return same?d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
+async function poll(){
+  try{
+    const r=await VLA.api("/api/messages?after="+lastId);
+    if(r.messages.length){const t=$("thread"),atBottom=t.scrollHeight-t.scrollTop-t.clientHeight<60||!lastId;
+      r.messages.forEach(m=>{const d=document.createElement("div");d.className="msg"+(m.mine?" mine":"");d.textContent=m.body;const sm=document.createElement("small");sm.textContent=fmtTime(m.at);d.append(sm);t.append(d);lastId=Math.max(lastId,m.id)});
+      if(atBottom)t.scrollTop=t.scrollHeight}
+    else if(!lastId&&!$("thread").childElementCount)$("thread").innerHTML=`<p class="muted" id="empty">No messages yet. Say how your day went.</p>`;
+    if(r.messages.length&&$("empty"))$("empty").remove();
+  }catch(e){}
+}
+function startPoll(){if(pollT)return;lastId=0;$("thread").textContent="";poll();pollT=setInterval(()=>{if(!document.hidden)poll()},15000)}
+function stopPoll(){clearInterval(pollT);pollT=null}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pollT)poll()});
+$("compose").addEventListener("submit",async e=>{e.preventDefault();const b=$("body").value.trim();if(!b)return;err("msgErr");
+  try{await VLA.api("/api/messages",{method:"POST",body:{body:b}});$("body").value="";$("body").style.height="";poll()}catch(x){err("msgErr",x)}});
+$("body").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-req],[data-acc],[data-dec]");if(!t)return;
+  const [path,id]=t.dataset.req?["request",t.dataset.req]:t.dataset.acc?["accept",t.dataset.acc]:["decline",t.dataset.dec];
+  t.disabled=true;try{await VLA.api("/api/partner/"+path,{method:"POST",body:{id:+id}});load()}catch(x){err("pErr",x);t.disabled=false}
+});
+$("logout").onclick=async()=>{await VLA.api("/api/logout",{method:"POST",body:{}}).catch(()=>{});location.href="/"};
+$("pwForm").addEventListener("submit",async e=>{e.preventDefault();err("accErr");try{await VLA.api("/api/password",{method:"POST",body:{oldPassword:$("oldPw").value,newPassword:$("newPw").value}});$("oldPw").value=$("newPw").value="";err("accErr","Password changed.")}catch(x){err("accErr",x)}});
+$("resetForm").addEventListener("submit",async e=>{e.preventDefault();err("accErr");try{await VLA.api("/api/admin/reset",{method:"POST",body:{name:$("rName").value,password:$("rPw").value}});err("accErr",`Done. Tell them to sign in with that password and change it.`);$("rName").value=$("rPw").value=""}catch(x){err("accErr",x)}});
+load();
+}
+</script>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  // Verso l'Alto: static pages in /public, API in src/worker.js, data in Cloudflare D1.
+  "name": "verso-l-alto",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "verso-l-alto", "database_id": "958dc413-7f4c-4e10-be1f-25d9cd901dc4" }
+  ],
+  "observability": { "enabled": true }
+}

@@ -27,6 +27,7 @@ a{color:inherit}
 .hero .txt{padding:clamp(24px,5vw,44px) max(5vw,18px) 0}
 .wrap{max-width:720px;margin:0 auto}
 h1{font:700 clamp(40px,10vw,56px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
+.acct{float:right;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);color:#f7f5f2;text-decoration:none;font-weight:600;font-size:15px}
 .motto{margin:8px 0 0;max-width:30em;color:#d7dbf0;font-size:16px}
 h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
 .sec{padding:24px max(5vw,18px)}
@@ -55,6 +56,7 @@ h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
 </style></head><body>
 <header class="hero">
   <div class="txt"><div class="wrap">
+    <a class="acct" id="acct" href="login/">Sign in</a>
     <h1>Verso l'Alto</h1>
     <p class="motto">“To the heights,” the motto of St. Pier Giorgio Frassati. Tools for climbing higher in soul, body, mind and brotherhood.</p>
   </div></div>
@@ -82,11 +84,13 @@ h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
     <div class="facets" id="facets"></div>
   </section>
 </main>
-<p class="foot wrap">Your ticks and logs stay on your own phone. Nothing is shared unless a tool says so. Tip: open a tool in Safari, then Share → Add to Home Screen.</p>
+<p class="foot wrap">Sign in once and your progress follows you to every tool and every device. Only your check-in partner sees your details; the group just sees who's on the climb. Tip: open the site in Safari, then Share → Add to Home Screen.</p>
+<script src="/app.js"></script>
 <script>
 {
 // To add a tool: put it in its own folder (e.g. /lent-2027/index.html) and add an entry below.
 const TOOLS=[
+  {facet:"brotherhood",name:"Check-ins",desc:"Your partner, messages and the group",href:"checkins/",icon:"icons/home-180.png"},
   {facet:"soul",name:"Advent 2026",desc:"Mental prayer, rosary, examen, no social media, no sugar, Wed/Fri fast, check-in",href:"advent/",icon:"icons/advent-180.png",from:"2026-11-29",to:"2026-12-24",feature:true}
 ];
 const FACETS=[
@@ -94,7 +98,7 @@ const FACETS=[
   {id:"body",name:"Body",desc:"Fitness, the Frassati PFT standards, health"},
   {id:"mind",name:"Mind",desc:"Reading, study and habits of attention"},
   {id:"brotherhood",name:"Brotherhood",desc:"Accountability, service and time together"}];
-const SOON={body:"PFT tracker",mind:"Reading log",brotherhood:"Group check-ins"};
+const SOON={body:"PFT tracker",mind:"Reading log"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const day=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
@@ -104,6 +108,7 @@ const when=t=>{if(!t.from)return "";const f=day(t.from),e=day(t.to),o={month:"sh
 const feat=TOOLS.find(t=>t.feature&&(!t.to||today<=day(t.to)));
 document.getElementById("nowSec").innerHTML=feat?`<h2>Open now</h2><a class="now" href="${esc(feat.href)}"><img class="ic" src="${esc(feat.icon)}" alt=""><div><b>${esc(feat.name)}</b><span>${esc(when(feat))}</span></div><span class="go">Open</span></a>`:"";
 document.getElementById("nowSec").hidden=!feat;
+VLA.me().then(m=>{const a=document.getElementById("acct");if(m.user){a.textContent=m.user.name;a.href="checkins/"}});
 document.getElementById("facets").innerHTML=FACETS.map((f,i)=>{const ts=TOOLS.filter(t=>t.facet===f.id);
   return `<div class="facet${ts.length?" live":""}" style="animation-delay:${i*80}ms"><h3>${f.name}</h3><p>${f.desc}</p>${ts.map(t=>`<a class="tool" href="${esc(t.href)}"><span><b>${esc(t.name)}</b><small>${esc(when(t)||t.desc)}</small></span><span class="arrow">Open →</span></a>`).join("")}${!ts.length&&SOON[f.id]?`<div class="tool soon"><span><b>${SOON[f.id]}</b></span><span class="arrow">Coming</span></div>`:""}</div>`}).join("");
 }

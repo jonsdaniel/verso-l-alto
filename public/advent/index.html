@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#3d2257">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Advent">
-<link rel="apple-touch-icon" href="../icons/advent-180.png">
-<link rel="icon" type="image/png" href="../icons/advent-180.png">
+<link rel="apple-touch-icon" href="/icons/advent-180.png">
+<link rel="icon" type="image/png" href="/icons/advent-180.png">
 <title>Advent 2026 · Verso l'Alto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -97,13 +97,15 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
 @media (prefers-reduced-motion:reduce){.flame{animation:none}}
 </style></head><body>
 <header class="band"><div class="wrap">
-  <a class="home" href="../">← Verso l'Alto</a>
+  <a class="home" href="/">← Verso l'Alto</a>
+  <a class="home" id="acct" href="/checkins/" hidden style="float:right"></a>
   <h1>Advent 2026</h1>
   <p class="sub" id="sub">Sun Nov 29 – Thu Dec 24</p>
   <svg class="wreath" id="wreath" viewBox="0 0 340 170" role="img" aria-label="Advent wreath"></svg>
 </div></header>
 <main class="wrap">
   <section class="sec">
+    <p class="note" id="signin" hidden><a href="/login/?next=/advent/" style="color:var(--violet);font-weight:700">Sign in</a> to save your ticks to your account and share them with your check-in partner. Until then they stay on this phone.</p>
     <div id="notes"></div>
     <h2 id="dayTitle">Today</h2>
     <div class="list" id="boxes"></div>
@@ -142,9 +144,10 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
   </section>
 </main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
+<script src="/app.js"></script>
 <script>
 {
-const CFG={cloud:false,board:false,ls:"advent26-frassati"};
+const CFG={cloud:false,server:true,board:false,ls:"advent26-frassati"};
 const START=new Date(2026,10,29), DAYS=26;
 const FEASTS={"2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
 const BASE=[
@@ -243,8 +246,10 @@ function render(){
 }
 function status(t){$("status").textContent=t}
 function cache(){try{localStorage.setItem(CFG.ls,JSON.stringify(state))}catch(e){}}
+let putT=null;
 async function save(){
   cache();
+  if(mode==="server"){clearTimeout(putT);putT=setTimeout(putServer,500);return}
   if(mode!=="cloud"||!ref)return;
   if(writing){again=true;return}
   writing=true;
@@ -262,6 +267,17 @@ async function pushBoard(){
     if(j===lastBoard)return;await r.set(body);lastBoard=j;
   }catch(e){}
 }
+async function putServer(){
+  if(writing){again=true;return}
+  writing=true;
+  try{const r=await fetch("/api/state/advent",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(state)});
+    if(r.status===401){mode="local";status("You've been signed out. Ticks are kept on this phone; sign in again to save them.")}
+    else if(!r.ok)status("Couldn't save just now. Your ticks are kept on this phone.");
+    else status(`Saved to your account (${acct}).`)}
+  catch(e){status("Offline. Your ticks are kept on this phone and will save when you're back online.")}
+  writing=false;if(again){again=false;putServer()}
+}
+let acct="";
 function openInfo(k){$("panel").innerHTML=`<button class="btn ghost close" id="closeSheet">Close</button>`+INFO[k];$("sheet").hidden=false;$("closeSheet").focus()}
 function closeInfo(){$("sheet").hidden=true}
 document.addEventListener("click",e=>{
@@ -290,7 +306,19 @@ $("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newLabe
   $("newLabel").value="";$("newSkip").checked=false;render();save()});
 render();
 requestAnimationFrame(()=>{const s=document.querySelector(".day.sel"),st=$("strip");if(s)st.scrollLeft=s.offsetLeft-st.clientWidth/2+s.clientWidth/2});
-status(CFG.cloud?"Loading…":"Your ticks save on this phone only. Tip: in Safari, tap Share, then Add to Home Screen, and always open it from that icon.");
+if(CFG.server)(async()=>{
+  status("Loading…");
+  const m=await VLA.me();
+  if(!m.user){status(m.offline?"Offline. Your ticks save on this phone for now.":"");$("signin").hidden=false;return}
+  acct=m.user.name;$("acct").textContent=`${m.user.name} · Check-ins`;$("acct").hidden=false;
+  try{const r=await VLA.api("/api/state/advent");
+    if(r.data){state=norm(r.data);cache();render()}
+    else if(Object.keys(state.checks).length||state.custom.length||Object.keys(state.weekly).length){mode="server";await putServer()}
+    mode="server";status(`Saved to your account (${acct}).`)}
+  catch(e){status("Couldn't load your account just now. Ticks save on this phone.")}
+  window.addEventListener("online",()=>{if(mode==="server")putServer()});
+})();
+else status(CFG.cloud?"Loading…":"Your ticks save on this phone only. Tip: in Safari, tap Share, then Add to Home Screen, and always open it from that icon.");
 if(CFG.cloud)(async()=>{
   try{db=await claude.use("db");user=await claude.use("user");uid=user?await user.id():null}catch(e){}
   if(!db||!uid){status("Saving on this phone only.");return}
