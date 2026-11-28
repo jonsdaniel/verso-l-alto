@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<meta name="theme-color" content="#3d2257">
+<title>Advent 2026 · Verso l'Alto</title>
+<link rel="apple-touch-icon" href="../icons/advent-180.png">
+<link rel="icon" type="image/png" href="../icons/advent-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, devotional, practical — a pocket rule for the season
+   IDEA: an Advent wreath that lights as the days are kept
+   PICTURE: four candles (violet, violet, rose, violet); this week's flame grows with today's boxes
+   COLOUR and TYPE: liturgical violet band, rose accent, candle gold; Cormorant Garamond + Source Sans 3
+   LAYOUT: wreath, today's checklist as big tap rows, day strip, totals, group, settings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101c);--ink:light-dark(#22172e,#efe8f5);--mute:light-dark(#6e6079,#a99bb5);--band:light-dark(#3d2257,#2a1740);--card:light-dark(#f5f0f8,#211a2b);--line:light-dark(#e4dbea,#33283f);--violet:#6b3fa0;--rose:#c8557a;--gold:#f4b740;--ok:light-dark(#3d2257,#c9a7ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:22px max(5vw,16px) 26px;background:var(--band);color:#f3ecf8}
+.wrap{max-width:560px;margin:0 auto}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:#d6c6e4;text-decoration:none;font-weight:600;font-size:15px}
+h1{font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;text-wrap:balance}
+h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.sub{color:#d6c6e4;margin:4px 0 0;font-size:15px}
+.wreath{display:block;width:100%;max-width:340px;height:auto;margin:10px auto 0}
+.sec{padding:20px max(5vw,16px)}
+.note{background:var(--card);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.note.warn{border-left:4px solid var(--rose)}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.row:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--violet);display:grid;place-items:center}
+.row.on{background:var(--card);border-color:var(--violet)}
+.row.on .box{background:var(--violet)}
+.row.on .box::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row[disabled]{opacity:.5;cursor:default}
+.strip{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.day{flex:none;scroll-snap-align:center;width:48px;padding:6px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
+.day b{display:block;font-size:17px}
+.day i{display:block;width:10px;height:10px;border-radius:50%;margin:4px auto 0;background:var(--line)}
+.day.part i{background:var(--gold)}.day.full i{background:var(--violet)}
+.day.sel{border-color:var(--violet);box-shadow:0 0 0 2px var(--violet) inset}
+.day.sun b{color:var(--rose)}
+.day[disabled]{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:700 clamp(24px,7vw,32px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ok)}
+.stat span{font-size:13px;color:var(--mute)}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.board li span:last-child{color:var(--mute);white-space:nowrap}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+input[type=text]{flex:1 1 180px;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--violet);color:#fff;cursor:pointer}
+.ghost{background:transparent;color:var(--rose);border:1.5px solid var(--line)}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+label.chk input{width:22px;height:22px;accent-color:var(--violet)}
+.cust{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.status{font-size:13px;color:var(--mute);margin-top:14px}
+@keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.06,.96)}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+</style></head><body>
+<header class="band"><div class="wrap">
+  <a class="home" href="../">← Verso l'Alto</a>
+  <h1>Advent 2026</h1>
+  <p class="sub" id="sub">Sun Nov 29 – Thu Dec 24</p>
+  <svg class="wreath" id="wreath" viewBox="0 0 340 170" role="img" aria-label="Advent wreath"></svg>
+</div></header>
+<main class="wrap">
+  <section class="sec">
+    <div id="notes"></div>
+    <h2 id="dayTitle">Today</h2>
+    <div class="list" id="boxes"></div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <div class="strip" id="strip" aria-label="Days of Advent"></div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <h2>So far</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+  
+  <section class="sec">
+    
+    <p class="status" id="status">Your ticks save on this phone only. Tip: in Safari, tap Share, then Add to Home Screen, and always open it from that icon.</p>
+  </section>
+</main>
+<script>
+{
+const GROUP=true,LS="advent26-frassati";
+const START=new Date(2026,10,29), DAYS=26;
+const FEASTS={"2026-11-29":"1st Sunday of Advent","2026-12-06":"2nd Sunday of Advent","2026-12-08":"Immaculate Conception · holy day of obligation, no fast","2026-12-12":"Our Lady of Guadalupe","2026-12-13":"Gaudete Sunday","2026-12-16":"Ember Wednesday","2026-12-18":"Ember Friday","2026-12-19":"Ember Saturday","2026-12-20":"4th Sunday of Advent","2026-12-24":"Christmas Eve · traditional vigil fast"};
+const PLAN={1:"Pull + farmer's walk",2:"Q run (short reps)",3:"Push: push-ups, skull crushers, laterals",4:"E run + 6 strides",5:"Plank + suitcase carry",6:"Long easy run, 60–75 min"};
+const BASE=(GROUP?[]:[{id:"train",label:"Training",skipSun:true,hint:d=>PLAN[d.getDay()]+" · amber day: easy run or 1 hard set each · red day: 20–30 min walk"}]).concat([
+ {id:"rosary",label:"Rosary",hint:"At least 5 decades"},
+ {id:"social",label:"No social media"},
+ {id:"sugar",label:"No refined sugar",hint:"A little at a party is fine, as little as possible"},
+ {id:"fast",label:"Wed/Fri fast",hint:"Bland food, and/or fast and abstinence from animal products",only:[3,5]},
+ {id:"checkin",label:"Check-in",hint:"With your partner or the group"}],
+ GROUP?[]:[{id:"mind",label:"Mind",hint:"10 min daylight, or phone-away time with family"}]);
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dates=[...Array(DAYS)].map((_,i)=>new Date(2026,10,29+i));
+const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const tIdx=Math.round((today-START)/864e5);
+let sel=Math.min(Math.max(tIdx,0),DAYS-1);
+let state={checks:{},share:false};
+let db=null,user=null,uid=null,ref=null,mode="loading",writing=false,again=false,timer=null,lastBoard="";
+try{const c=localStorage.getItem(LS);if(c)state=Object.assign(state,JSON.parse(c))}catch(e){}
+const boxesFor=d=>{const w=d.getDay();return BASE.filter(b=>(!b.only||b.only.includes(w))&&!(b.skipSun&&w===0))};
+const done=(d,b)=>!!(state.checks[key(d)]||{})[b.id];
+const frac=d=>{const bs=boxesFor(d);return bs.filter(b=>done(d,b)).length/bs.length};
+const lastOpen=()=>Math.min(tIdx,DAYS-1);
+function stats(){
+  const n=lastOpen();let perfect=0,rosary=0,fasts=0,fastDays=0;
+  for(let i=0;i<=n;i++){const d=dates[i];if(frac(d)===1)perfect++;if(done(d,{id:"rosary"}))rosary++;if([3,5].includes(d.getDay())){fastDays++;if(done(d,{id:"fast"}))fasts++}}
+  let streak=0,i=n;if(i>=0&&frac(dates[i])<1)i--;for(;i>=0&&frac(dates[i])===1;i--)streak++;
+  return {perfect,rosary,fasts,fastDays,streak,open:Math.max(n+1,0)};
+}
+function flame(x,y,s,lit){
+  if(!lit)return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#2b1d36" stroke-width="2"/>`;
+  return `<g class="flame"><path d="M${x} ${y-30*s} C${x+9*s} ${y-16*s} ${x+8*s} ${y} ${x} ${y} C${x-8*s} ${y} ${x-9*s} ${y-16*s} ${x} ${y-30*s}Z" fill="#f4b740"/><path d="M${x} ${y-16*s} C${x+4*s} ${y-8*s} ${x+4*s} ${y} ${x} ${y} C${x-4*s} ${y} ${x-4*s} ${y-8*s} ${x} ${y-16*s}Z" fill="#fff3c4"/></g>`;
+}
+function drawWreath(){
+  const wk=Math.floor(sel/7), f=frac(dates[sel]), cols=["#7b4bb3","#7b4bb3","#e07aa0","#7b4bb3"], xs=[78,136,204,262], hs=[74,78,78,74];
+  let s=`<ellipse cx="170" cy="150" rx="150" ry="16" fill="#1e1029" opacity=".55"/>`;
+  for(let i=0;i<14;i++){const a=Math.PI*i/13;s+=`<ellipse cx="${170-140*Math.cos(a)}" cy="${146+6*Math.sin(a)}" rx="26" ry="11" fill="${i%2?"#2f5a3a":"#3d7048"}"/>`}
+  xs.forEach((x,i)=>{const h=hs[i],top=140-h;s+=`<rect x="${x-11}" y="${top}" width="22" height="${h}" rx="3" fill="${cols[i]}"/><rect x="${x-11}" y="${top}" width="6" height="${h}" rx="3" fill="#fff" opacity=".18"/>`;
+    const lit=i<wk||(i===wk&&tIdx>=0);const sc=i===wk?0.55+0.6*f:0.8;s+=flame(x,top-2,sc,lit)});
+  s+=`<path d="M40 150 q130 22 260 0" stroke="#24452d" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  $("wreath").innerHTML=s;
+}
+function render(){
+  const d=dates[sel],k=key(d),open=sel<=tIdx;
+  const lbl=d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+  $("dayTitle").textContent=(sel===tIdx?"Today · ":"")+lbl;
+  $("sub").textContent=tIdx<0?`Advent begins ${tIdx===-1?"tomorrow":"Sun Nov 29"}`:tIdx>=DAYS?"Advent is complete. Merry Christmas":`Day ${Math.min(tIdx+1,DAYS)} of ${DAYS}`;
+  const notes=[];
+  if(FEASTS[k])notes.push(`<p class="note">${FEASTS[k]}</p>`);
+  if(d.getDay()===0)notes.push(`<p class="note">Sunday is a feast: no fast today.</p>`);
+  if(!open)notes.push(`<p class="note">This day opens on ${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})}.</p>`);
+  if(sel===lastOpen()&&sel>0){const y=dates[sel-1],y2=sel>1?dates[sel-2]:null;
+    const miss=boxesFor(y).filter(b=>!done(y,b));
+    const twice=miss.filter(b=>y2&&boxesFor(y2).some(x=>x.id===b.id)&&!done(y2,b));
+    if(twice.length)notes.push(`<p class="note warn"><b>Missed twice:</b> ${twice.map(b=>esc(b.label)).join(", ")}. Do the smallest version today.</p>`);
+    else if(miss.length)notes.push(`<p class="note warn">Missed yesterday: ${miss.map(b=>esc(b.label)).join(", ")}. Don't miss twice.</p>`)}
+  $("notes").innerHTML=notes.join("");
+  $("boxes").innerHTML=boxesFor(d).map(b=>`<button class="row${done(d,b)?" on":""}" data-b="${esc(b.id)}" aria-pressed="${done(d,b)}"${open?"":" disabled"}><span class="box"></span><span>${esc(b.label)}${b.hint?`<small>${esc(typeof b.hint==="function"?b.hint(d):b.hint)}</small>`:""}</span></button>`).join("");
+  $("strip").innerHTML=dates.map((x,i)=>{const f=i<=tIdx?frac(x):0;return `<button class="day${x.getDay()===0?" sun":""}${i===sel?" sel":""}${f===1?" full":f>0?" part":""}" data-i="${i}"${i<=tIdx?"":" disabled"} aria-label="${x.toDateString()}">${x.toLocaleDateString("en-US",{weekday:"short"})}<b>${x.getDate()}</b><i></i></button>`}).join("");
+  const st=stats();
+  $("stats").innerHTML=[[st.perfect,`perfect of ${st.open}`],[st.streak,"day streak"],[st.rosary,"rosary days"],[st.fasts,`fasts of ${st.fastDays}`]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  
+  drawWreath();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function status(t){$("status").textContent=t}
+function cache(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+async function save(){
+  cache();
+  if(mode!=="cloud"||!ref)return;
+  if(writing){again=true;return}
+  writing=true;
+  try{await ref.set(JSON.parse(JSON.stringify(state)));status("Saved to your Claude account. Private to you.")}
+  catch(e){if(e&&e.code==="invalid_argument"){mode="local";status("Saving on this phone only (this link doesn't let you save to your account).")}else status("Couldn't save just now. Your taps are kept on this phone.")}
+  writing=false;if(again){again=false;save()}
+  pushBoard();
+}
+async function pushBoard(){
+  if(!GROUP||mode!=="cloud"||!uid||!db)return;
+  const r=db.doc("board/"+uid);
+  try{
+    if(!state.share){if(lastBoard!=="off"){await r.delete();lastBoard="off"}return}
+    const st=stats(),body={perfect:st.perfect,streak:st.streak,open:st.open};
+    const j=JSON.stringify(body);if(j===lastBoard)return;
+    await r.set(body);lastBoard=j;
+  }catch(e){}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-b]");
+  if(b&&!b.disabled){const k=key(dates[sel]);const c=Object.assign({},state.checks[k]);c[b.dataset.b]=!c[b.dataset.b];state.checks=Object.assign({},state.checks,{[k]:c});render();save();return}
+  const dy=e.target.closest("[data-i]");
+  if(dy&&!dy.disabled){sel=+dy.dataset.i;render();return}
+});
+
+render();
+requestAnimationFrame(()=>{const s=document.querySelector(".day.sel"),st=$("strip");if(s)st.scrollLeft=s.offsetLeft-st.clientWidth/2+s.clientWidth/2});
+
+}
+</script>
+</body></html>

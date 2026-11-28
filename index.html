@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Verso l'Alto: tools for the Frassati brothers to climb higher in soul, body, mind and friendship.">
+<meta name="theme-color" content="#232c57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Verso l'Alto">
+<link rel="apple-touch-icon" href="icons/home-180.png">
+<link rel="icon" type="image/png" href="icons/home-180.png">
+<title>Verso l'Alto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brotherly, quiet, a little rugged — a trailhead board, not an app store
+   IDEA: a mountain trail map; each tool is a waypoint on the way up
+   PICTURE: alpine range at dawn, alpenglow on the summit, a switchback path with a lit marker for each live tool
+   COLOUR and TYPE: dawn indigo sky, snow, alpenglow coral; Cormorant Garamond + Source Sans 3
+   LAYOUT: hero range with title, "open now" button, then four facets (soul, body, mind, brotherhood) as trail sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12162b);--ink:light-dark(#1b2140,#eef0fa);--mute:light-dark(#5d6488,#a6abc8);--card:light-dark(#f2f3f9,#1b2140);--line:light-dark(#e1e3ef,#2b3258);--sky:#232c57;--glow:#e8836b;--snow:#f7f5f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.hero{position:relative;background:#232c57;color:var(--snow);overflow:hidden}
+.hero svg{display:block;width:100%;max-width:640px;height:auto;margin:6px auto -1px;overflow:visible}
+.hero .txt{padding:clamp(24px,5vw,44px) max(5vw,18px) 0}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:700 clamp(40px,10vw,56px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
+.motto{margin:8px 0 0;max-width:30em;color:#d7dbf0;font-size:16px}
+h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
+.sec{padding:24px max(5vw,18px)}
+.now{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--card);text-decoration:none;border:1.5px solid var(--line)}
+.now:focus-visible,.tool:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.now .ic{flex:none;width:56px;height:56px;border-radius:14px}
+.now b{display:block;font-size:18px}
+.now span{color:var(--mute);font-size:15px}
+.now .go{margin-left:auto;flex:none;font-weight:700;color:#fff;background:var(--glow);padding:10px 16px;border-radius:999px;font-size:15px}
+.facets{display:grid;gap:18px}
+.facet{border-left:3px solid var(--line);padding:2px 0 2px 16px;position:relative}
+.facet::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--mute)}
+.facet.live::before{border-color:var(--glow);background:var(--glow)}
+.facet h3{margin:0;font-size:18px}
+.facet p{margin:2px 0 10px;color:var(--mute);font-size:15px}
+.tool{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);text-decoration:none;margin-top:8px}
+.tool b{font-weight:600}
+.tool small{display:block;color:var(--mute);font-size:13px}
+.tool .arrow{flex:none;color:var(--glow);font-weight:700}
+.tool.soon{border-style:dashed;color:var(--mute)}
+.tool.soon .arrow{color:var(--mute);font-weight:600;font-size:13px}
+.foot{padding:8px max(5vw,18px) 40px;color:var(--mute);font-size:14px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.facet{animation:rise .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.facet{animation:none}}
+</style></head><body>
+<header class="hero">
+  <div class="txt"><div class="wrap">
+    <h1>Verso l'Alto</h1>
+    <p class="motto">“To the heights,” the motto of St. Pier Giorgio Frassati. Tools for climbing higher in soul, body, mind and brotherhood.</p>
+  </div></div>
+  <svg viewBox="0 70 400 230" aria-hidden="true">
+    <defs>
+      <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232c57"/><stop offset=".75" stop-color="#3b3f73"/><stop offset="1" stop-color="#7c5a7e"/></linearGradient>
+      <linearGradient id="peak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3b39e"/><stop offset=".5" stop-color="#e8836b"/><stop offset="1" stop-color="#8a5a78"/></linearGradient>
+    </defs>
+    
+    <g fill="#fff" opacity=".7"><circle cx="320" cy="40" r="1.2"/><circle cx="350" cy="70" r=".9"/><circle cx="290" cy="22" r=".8"/><circle cx="372" cy="30" r="1"/></g>
+    <path d="M-700 230 L-300 180 L0 250 L70 190 L110 215 L170 150 L210 175 L290 92 L330 130 L360 115 L400 150 L700 170 L1100 200 L1100 300 L-700 300Z" fill="#2c3463"/>
+    <path d="M290 92 L330 130 L318 128 L304 140 L296 120 L282 130 L270 118Z" fill="url(#peak)"/>
+    <path d="M-700 270 L-350 240 L0 275 L60 238 L120 262 L190 210 L250 240 L300 205 L400 250 L650 235 L1100 270 L1100 300 L-700 300Z" fill="#1c2346"/>
+    <path id="trail" d="M60 290 C120 280 90 255 150 248 S220 230 205 205 S260 170 252 150 S290 120 288 96" fill="none" stroke="#f7f5f2" stroke-width="1.6" stroke-dasharray="3 5" opacity=".75"/>
+    <circle cx="150" cy="248" r="5" fill="#e8836b"/><circle cx="150" cy="248" r="10" fill="#e8836b" opacity=".25"/>
+    <circle cx="205" cy="205" r="3.5" fill="none" stroke="#f7f5f2" stroke-width="1.4" opacity=".7"/>
+    <circle cx="252" cy="150" r="3.5" fill="none" stroke="#f7f5f2" stroke-width="1.4" opacity=".7"/>
+    <path d="M288 96 L288 80 L300 85 L288 89" fill="#f7f5f2"/>
+  </svg>
+</header>
+<main class="wrap">
+  <section class="sec" id="nowSec"></section>
+  <section class="sec" style="padding-top:4px">
+    <h2>The climb</h2>
+    <div class="facets" id="facets"></div>
+  </section>
+</main>
+<p class="foot wrap">Your ticks and logs stay on your own phone. Nothing is shared unless a tool says so. Tip: open a tool in Safari, then Share → Add to Home Screen.</p>
+<script>
+{
+// To add a tool: put it in its own folder (e.g. /lent-2027/index.html) and add an entry below.
+const TOOLS=[
+  {facet:"soul",name:"Advent 2026",desc:"Daily rosary, no social media, no sugar, Wed/Fri fast, check-in",href:"advent/",icon:"icons/advent-180.png",from:"2026-11-29",to:"2026-12-24",feature:true}
+];
+const FACETS=[
+  {id:"soul",name:"Soul",desc:"Prayer, fasting and the seasons of the Church"},
+  {id:"body",name:"Body",desc:"Fitness, the Frassati PFT standards, health"},
+  {id:"mind",name:"Mind",desc:"Reading, study and habits of attention"},
+  {id:"brotherhood",name:"Brotherhood",desc:"Accountability, service and time together"}];
+const SOON={body:"PFT tracker",mind:"Reading log",brotherhood:"Group check-ins"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const day=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const when=t=>{if(!t.from)return "";const f=day(t.from),e=day(t.to),o={month:"short",day:"numeric"};
+  if(today<f){const n=Math.round((f-today)/864e5);return n===1?"Starts tomorrow":`Starts ${f.toLocaleDateString("en-US",o)}`}
+  if(today>e)return "Finished";const n=Math.round((today-f)/864e5)+1,tot=Math.round((e-f)/864e5)+1;return `Day ${n} of ${tot}`};
+const feat=TOOLS.find(t=>t.feature&&(!t.to||today<=day(t.to)));
+document.getElementById("nowSec").innerHTML=feat?`<h2>Open now</h2><a class="now" href="${esc(feat.href)}"><img class="ic" src="${esc(feat.icon)}" alt=""><div><b>${esc(feat.name)}</b><span>${esc(when(feat))}</span></div><span class="go">Open</span></a>`:"";
+document.getElementById("nowSec").hidden=!feat;
+document.getElementById("facets").innerHTML=FACETS.map((f,i)=>{const ts=TOOLS.filter(t=>t.facet===f.id);
+  return `<div class="facet${ts.length?" live":""}" style="animation-delay:${i*80}ms"><h3>${f.name}</h3><p>${f.desc}</p>${ts.map(t=>`<a class="tool" href="${esc(t.href)}"><span><b>${esc(t.name)}</b><small>${esc(when(t)||t.desc)}</small></span><span class="arrow">Open →</span></a>`).join("")}${!ts.length&&SOON[f.id]?`<div class="tool soon"><span><b>${SOON[f.id]}</b></span><span class="arrow">Coming</span></div>`:""}</div>`}).join("");
+}
+</script>
+</body></html>
