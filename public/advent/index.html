@@ -133,7 +133,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--violet)}
     <ul class="board" id="board"></ul>
   </section>
   <section class="sec">
-    <details id="setup"><summary>Make it yours: add or hide boxes</summary>
+    <details id="setup"><summary>Edit practices</summary>
       <p style="margin:4px 0 8px;color:var(--mute);font-size:15px">Turn the group's boxes on or off for yourself, or add your own: daily, or a number of times per week.</p>
       <div id="opts"></div>
       <p style="margin:14px 0 4px;font-weight:600">Quick add</p>
@@ -251,7 +251,7 @@ function render(){
     if(twice.length)notes.push(`<p class="note warn"><b>Missed twice:</b> ${twice.map(b=>esc(b.label)).join(", ")}. Do the smallest version today.</p>`);
     else if(miss.length)notes.push(`<p class="note warn">Missed yesterday: ${miss.map(b=>esc(b.label)).join(", ")}. Don't miss twice.</p>`)}
   $("notes").innerHTML=notes.join("");
-  $("boxes").innerHTML=dailyFor(d).map(b=>`<div class="row${done(d,b.id)?" on":""}"><button class="tick" data-b="${esc(b.id)}" aria-pressed="${done(d,b.id)}"${open?"":" disabled"}><span class="box"></span><span>${esc(b.label)}${b.hint?`<small>${esc(b.hint)}</small>`:""}</span></button>${b.info?`<button class="how" data-info="${b.info}" aria-label="How to: ${esc(b.label)}">How</button>`:""}</div>`).join("")||`<p class="note">No daily boxes. Add some under "Make it yours."</p>`;
+  $("boxes").innerHTML=dailyFor(d).map(b=>`<div class="row${done(d,b.id)?" on":""}"><button class="tick" data-b="${esc(b.id)}" aria-pressed="${done(d,b.id)}"${open?"":" disabled"}><span class="box"></span><span>${esc(b.label)}${b.hint?`<small>${esc(b.hint)}</small>`:""}</span></button>${b.info?`<button class="how" data-info="${b.info}" aria-label="How to: ${esc(b.label)}">How</button>`:""}</div>`).join("")||`<p class="note">No daily boxes. Add some under "Edit practices."</p>`;
   const wi=weeklyItems(),m=monday(d),e=new Date(m);e.setDate(m.getDate()+6);
   $("weekSec").hidden=!wi.length;
   $("weekTitle").textContent=`Week of ${fmt(m,{month:"short",day:"numeric"})} – ${fmt(e,{month:"short",day:"numeric"})}`;
