@@ -99,7 +99,8 @@ h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
 {
 // To add a tool: put it in its own folder (e.g. /lent-2027/index.html) and add an entry below.
 const TOOLS=[
-  {facet:"brotherhood",name:"Check-ins",desc:"Your partner, messages and the group",href:"checkins/",icon:"icons/home-180.png"},
+  {facet:"body",name:"PFT",desc:"Log a test, see your score, see what you need",href:"pft/",icon:"icons/pft-180.png"},
+  {facet:"brotherhood",name:"Advent check-ins",desc:"Your Advent partner, messages and the group",href:"checkins/",icon:"icons/home-180.png"},
   {facet:"soul",name:"Advent 2026",desc:"Mental prayer, rosary, examen, no social media, no sugar, Wed/Fri fast, check-in",href:"advent/",icon:"icons/advent-180.png",from:"2026-11-28",to:"2026-12-24",vigil:true,feature:true}
 ];
 const FACETS=[
@@ -107,7 +108,7 @@ const FACETS=[
   {id:"body",name:"Body",desc:"Fitness, the Frassati PFT standards, health"},
   {id:"mind",name:"Mind",desc:"Reading, study and habits of attention"},
   {id:"brotherhood",name:"Brotherhood",desc:"Accountability, service and time together"}];
-const SOON={body:"PFT tracker",mind:"Reading log"};
+const SOON={mind:"Reading log"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const day=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};

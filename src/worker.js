@@ -285,6 +285,24 @@ export default {
         });
       }
 
+      // PFT board: each member's current score, unless they've turned sharing off.
+      if (path === "/api/group/pft" && method === "GET") {
+        const rows = (await env.DB.prepare(
+          `SELECT u.name, s.data FROM states s JOIN users u ON u.id = s.user_id WHERE s.tool = 'pft'`
+        ).all()).results;
+        const members = [];
+        for (const r of rows) {
+          try {
+            const d = JSON.parse(r.data);
+            const sm = d && d.summary;
+            if (d.share === false || !sm || typeof sm.pct !== "number") continue;
+            members.push({ name: r.name, pct: sm.pct, total: Number(sm.total) || 0, max: Number(sm.max) || 0, updated: String(sm.updated || "") });
+          } catch {}
+        }
+        members.sort((a, b) => b.pct - a.pct);
+        return json({ members });
+      }
+
       // ---- partners ----
       if (path === "/api/partner/request" && method === "POST") {
         const b = await readBody(request);

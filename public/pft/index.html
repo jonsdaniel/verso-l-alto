@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PFT">
+<link rel="apple-touch-icon" href="/icons/pft-180.png">
+<link rel="icon" type="image/png" href="/icons/pft-180.png">
+<title>PFT · Verso l'Alto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, coach-like, honest numbers
+   IDEA: a score card from a field test, filled in by hand
+   PICTURE: a big total-percent dial with the three event bars beside it
+   COLOUR and TYPE: field green, chalk white, alpenglow accent; Cormorant Garamond + Source Sans 3
+   LAYOUT: band with score, log a result, what you need, history, the group, settings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a15);--ink:light-dark(#16241d,#e9f2ec);--mute:light-dark(#5b6b62,#9db0a5);--card:light-dark(#f1f5f2,#18261f);--line:light-dark(#d8e2dc,#2a3b32);--field:#1f3a2e;--glow:#e8836b;--bar:light-dark(#2f6b4f,#6fc39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--field);color:#f3f7f4;padding:22px max(5vw,18px) 24px}
+.wrap{max-width:600px;margin:0 auto}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 2px;color:#cfe0d6;text-decoration:none;font-weight:600;font-size:15px}
+h1{font:700 38px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+h2{font:700 25px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:14px}
+.dial{width:118px;height:118px}
+.dial text{font-family:"Source Sans 3",system-ui,sans-serif}
+.bars{display:grid;gap:8px}
+.bl{display:flex;justify-content:space-between;font-size:14px;color:#cfe0d6}
+.bt{height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.bt i{display:block;height:100%;background:#f3f7f4;border-radius:999px}
+.sub{color:#cfe0d6;font-size:14px;margin:10px 0 0}
+.sec{padding:20px max(5vw,18px)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.muted{color:var(--mute)}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:15px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--glow);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.preview{margin:10px 0 0;font-weight:600}
+.need{display:grid;gap:6px;margin-top:10px}
+.need div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.need div span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x{background:none;border:0;color:var(--mute);font:inherit;min-width:44px;min-height:44px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.row b{font-variant-numeric:tabular-nums}
+label.chk{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;margin:0}
+label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--bar)}
+.note{background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
+.status{font-size:13px;color:var(--mute);margin-top:12px}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:420px){.score{grid-template-columns:1fr;justify-items:center}.bars{width:100%}}
+</style></head><body>
+<header class="band"><div class="wrap">
+  <a class="home" href="/">← Verso l'Alto</a>
+  <h1>PFT</h1>
+  <div class="score">
+    <svg class="dial" id="dial" viewBox="0 0 120 120" role="img" aria-label="Overall score"></svg>
+    <div class="bars" id="bars"></div>
+  </div>
+  <p class="sub" id="scoreNote">Log a result below to see your score.</p>
+</div></header>
+<main class="wrap">
+  <p class="note" id="signin" hidden style="margin:16px max(5vw,18px) 0"><a href="/login/?next=/pft/" style="color:var(--bar);font-weight:700">Sign in</a> to save your results to your account and show your score on the group board. Until then they stay on this phone.</p>
+  <section class="sec">
+    <h2>Log a result</h2>
+    <form class="card" id="logForm">
+      <div class="two">
+        <div><label for="ev">Event</label><select id="ev">
+          <option value="pullups">Pull-ups</option><option value="pushups">Push-ups</option><option value="plank">Plank</option>
+          <option value="run1">1-mile run</option><option value="run1_5">1.5-mile run</option><option value="run2">2-mile run</option><option value="run3">3-mile run</option><option value="run5">5-mile run</option></select></div>
+        <div><label for="val" id="valLabel">Reps</label><input id="val" inputmode="numeric" autocomplete="off" placeholder="e.g. 18"></div>
+      </div>
+      <label for="date">Date</label><input id="date" type="date">
+      <p class="preview" id="preview" aria-live="polite"></p>
+      <button class="btn" type="submit">Save result</button>
+    </form>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <h2>What do I need?</h2>
+    <div class="card">
+      <label for="target">Points per event</label>
+      <select id="target"></select>
+      <div class="need" id="need"></div>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">For your age group. Push-ups top out at 70 points.</p>
+    </div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <h2>Your results</h2>
+    <div id="hist"></div>
+  </section>
+  <section class="sec" style="padding-top:0" id="groupSec" hidden>
+    <h2>The group</h2>
+    <p class="muted" style="margin:0 0 6px;font-size:15px">Each man's current score. Percentages aren't directly comparable if someone skips an event.</p>
+    <div id="group"></div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <details id="setup"><summary>Settings</summary>
+      <label for="age">Age group</label>
+      <select id="age"><option value="17-20">17–20</option><option value="21-25">21–25</option><option value="26-30">26–30</option><option value="31-35">31–35</option><option value="36-40">36–40</option><option value="41+">41 and up (scored on the 36–40 table)</option></select>
+      <p style="margin:14px 0 4px;font-weight:600">Events I can't do because of a physical limitation</p>
+      <p class="muted" style="margin:0 0 4px;font-size:14px">Per the standards, only skip an event if you genuinely can't do it, not because you haven't hit the minimum.</p>
+      <label class="chk"><input type="checkbox" id="exUpper"> Pull-ups and push-ups</label>
+      <label class="chk"><input type="checkbox" id="exPlank"> Plank</label>
+      <label class="chk"><input type="checkbox" id="exRun"> Running</label>
+      <label class="chk" id="shareWrap" style="margin-top:8px"><input type="checkbox" id="share" checked> Show my score on the group board</label>
+    </details>
+    <details style="margin-top:6px"><summary>How scoring works</summary>
+      <p class="muted" style="font-size:15px">Your score uses your best result in the last 90 days for each event: the better of pull-ups (up to 100) or push-ups (up to 70), the plank (up to 100), and your best-scoring run distance (up to 100). Total out of 300, or 270 if push-ups score higher. A result between two listed standards gets the lower points. Tables: Frassati Society Physical Fitness Standards, from the U.S. Marine Corps PFT; runs other than 3 miles converted by Purdy and the 2025 World Athletics tables.</p>
+    </details>
+    <p class="status" id="status"></p>
+  </section>
+</main>
+<script src="/app.js"></script>
+<script src="/pft/tables.js"></script>
+<script>
+{
+const T=window.PFT_TABLES,$=id=>document.getElementById(id),esc=VLA.esc;
+const EV={pullups:{name:"Pull-ups",kind:"reps",max:100,group:"upper"},pushups:{name:"Push-ups",kind:"reps",max:70,group:"upper"},plank:{name:"Plank",kind:"hold",max:100,group:"plank"},
+  run1:{name:"1-mile run",kind:"run",miles:1,max:100,group:"run"},run1_5:{name:"1.5-mile run",kind:"run",miles:1.5,max:100,group:"run"},run2:{name:"2-mile run",kind:"run",miles:2,max:100,group:"run"},run3:{name:"3-mile run",kind:"run",miles:3,max:100,group:"run"},run5:{name:"5-mile run",kind:"run",miles:5,max:100,group:"run"}};
+const LS="pft-v1";
+let state={age:"26-30",exclude:[],share:true,entries:[]},mode="local",acct=null,putT=null;
+try{const c=localStorage.getItem(LS);if(c)state=Object.assign(state,JSON.parse(c))}catch(e){}
+const ageKey=()=>state.age==="41+"?"36-40":state.age;
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
+function parseTime(v){v=String(v).trim();const m=v.match(/^(\d{1,2}):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const h=v.match(/^(\d+):(\d\d):(\d\d)$/);if(h)return +h[1]*3600+ +h[2]*60+ +h[3];return NaN}
+function points(ev,v){
+  if(ev==="plank"){let p=0;for(const [s,pt] of T.plank)if(v>=s)p=pt;return p}
+  if(EV[ev].kind==="reps"){let p=0;for(const [r,pt] of T[ev][ageKey()])if(v>=r)p=pt;return p}
+  for(const [s,pt] of T[ev][ageKey()])if(v<=s)return pt;return 0;
+}
+function needFor(ev,target){
+  if(ev==="plank"){const r=T.plank.find(([s,p])=>p>=target);return r?r[0]:null}
+  if(EV[ev].kind==="reps"){const r=T[ev][ageKey()].find(([n,p])=>p>=target);return r?r[0]:null}
+  let best=null;for(const [s,p] of T[ev][ageKey()])if(p>=target)best=s;return best;
+}
+function current(){
+  const cutoff=Date.now()-90*864e5,recent=state.entries.filter(e=>new Date(e.date+"T12:00").getTime()>=cutoff);
+  const best={};for(const e of recent){const p=points(e.ev,e.value),g=EV[e.ev].group,cand={...e,pts:p,max:EV[e.ev].max};
+    const b=best[g];if(!b||p>b.pts||(p===b.pts&&cand.max>b.max))best[g]=cand}
+  let total=0,max=0;const parts=[];
+  for(const g of ["upper","plank","run"]){
+    if(state.exclude.includes(g))continue;
+    const b=best[g];const m=b?b.max:(g==="upper"?100:100);
+    total+=b?b.pts:0;max+=m;parts.push({g,b,max:m});
+  }
+  return {total,max,pct:max?Math.round(total/max*1000)/10:0,parts,any:recent.length>0};
+}
+const GN={upper:"Pull-ups / push-ups",plank:"Plank",run:"Run"};
+function fmtVal(e){return EV[e.ev].kind==="reps"?`${e.value} reps`:mmss(e.value)+(EV[e.ev].kind==="run"?` · ${mmss(e.value/EV[e.ev].miles)}/mi`:"")}
+function render(){
+  const c=current();
+  const pct=c.any?c.pct:0,r=50,C=2*Math.PI*r;
+  $("dial").innerHTML=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#e8836b" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="28" font-weight="700" fill="#f3f7f4">${c.any?pct:"–"}${c.any?"%":""}</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="#cfe0d6">${c.any?`${c.total} / ${c.max}`:"no score yet"}</text>`;
+  $("bars").innerHTML=c.parts.map(p=>`<div><div class="bl"><span>${p.b?esc(EV[p.b.ev].name):GN[p.g]}</span><span>${p.b?`${p.b.pts} / ${p.max} · ${esc(fmtVal(p.b))}`:"not tested"}</span></div><div class="bt"><i style="width:${p.b?p.b.pts/p.max*100:0}%"></i></div></div>`).join("");
+  $("scoreNote").textContent=c.any?`Age ${state.age==="41+"?"41+":state.age.replace("-","–")} · best results from the last 90 days`:"Log a result below to see your score.";
+  // what do I need
+  const tg=+$("target").value||85;
+  $("need").innerHTML=Object.keys(EV).map(ev=>{if(ev==="pushups"&&tg>70)return `<div><span>${EV[ev].name}</span><span class="muted">max 70 points</span></div>`;
+    const n=needFor(ev,tg);if(n==null)return "";const k=EV[ev].kind;
+    return `<div><span>${EV[ev].name}</span><span>${k==="reps"?`${n} reps`:k==="hold"?mmss(n):`${mmss(n)} · ${mmss(n/EV[ev].miles)}/mi`}</span></div>`}).join("");
+  // history
+  const es=[...state.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("hist").innerHTML=es.length?`<table><thead><tr><th>Date</th><th>Event</th><th class="n">Result</th><th class="n">Pts</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td>${new Date(e.date+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"2-digit"})}</td><td>${esc(EV[e.ev].name)}</td><td class="n">${EV[e.ev].kind==="reps"?e.value:mmss(e.value)}</td><td class="n">${points(e.ev,e.value)}</td><td><button class="x" data-del="${e.id}" aria-label="Delete">×</button></td></tr>`).join("")}</tbody></table>`:`<p class="muted">No results yet. Test what you can, when you can.</p>`;
+  $("age").value=state.age;$("exUpper").checked=state.exclude.includes("upper");$("exPlank").checked=state.exclude.includes("plank");$("exRun").checked=state.exclude.includes("run");$("share").checked=state.share!==false;
+  preview();
+}
+function preview(){
+  const ev=$("ev").value,k=EV[ev].kind;$("valLabel").textContent=k==="reps"?"Reps":"Time (m:ss)";$("val").placeholder=k==="reps"?"e.g. 18":k==="hold"?"e.g. 2:45":"e.g. 13:05";$("val").inputMode=k==="reps"?"numeric":"text";
+  const raw=$("val").value;if(!raw){$("preview").textContent="";return}
+  const v=k==="reps"?parseInt(raw,10):parseTime(raw);
+  if(!isFinite(v)||v<=0){$("preview").textContent=k==="reps"?"Enter a whole number.":"Enter a time like 13:05.";return}
+  const p=points(ev,v);$("preview").textContent=`${p} points${k==="run"?` · ${mmss(v/EV[ev].miles)}/mi`:""}${p===0?" (below the minimum)":""}`;
+}
+function summary(){const c=current();return c.any?{pct:c.pct,total:c.total,max:c.max,updated:VLA.localDate()}:null}
+function save(){
+  state.summary=summary();
+  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
+  if(mode!=="server")return;
+  clearTimeout(putT);putT=setTimeout(async()=>{
+    try{const r=await fetch("/api/state/pft",{method:"PUT",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(state)});
+      $("status").textContent=r.ok?`Saved to your account (${acct}).`:r.status===401?"Signed out: results are kept on this phone.":"Couldn't save just now; kept on this phone.";loadGroup()}
+    catch(e){$("status").textContent="Offline: kept on this phone."}},400);
+}
+async function loadGroup(){
+  if(mode!=="server")return;
+  try{const g=await VLA.api("/api/group/pft");$("groupSec").hidden=!g.members.length;
+    $("group").innerHTML=g.members.map(m=>`<div class="row"><span>${esc(m.name)}</span><b>${m.pct}% <span class="muted" style="font-weight:400">(${m.total}/${m.max})</span></b></div>`).join("")}catch(e){}
+}
+$("date").value=VLA.localDate();
+const tSel=$("target");for(let p=100;p>=40;p-=5)tSel.insertAdjacentHTML("beforeend",`<option value="${p}"${p===85?" selected":""}>${p} points</option>`);
+$("ev").addEventListener("change",()=>{$("val").value="";preview()});
+$("val").addEventListener("input",preview);
+tSel.addEventListener("change",render);
+$("logForm").addEventListener("submit",e=>{e.preventDefault();const ev=$("ev").value,k=EV[ev].kind,raw=$("val").value;
+  const v=k==="reps"?parseInt(raw,10):parseTime(raw);if(!isFinite(v)||v<=0){preview();return}
+  state.entries=state.entries.concat([{id:Date.now(),ev,value:v,date:$("date").value||VLA.localDate()}]);$("val").value="";render();save()});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;
+  if(!d.dataset.sure){d.dataset.sure=1;d.textContent="Delete?";return}
+  state.entries=state.entries.filter(x=>x.id!==+d.dataset.del);render();save()});
+document.addEventListener("change",e=>{
+  if(e.target.id==="age"){state.age=e.target.value;render();save()}
+  const ex={exUpper:"upper",exPlank:"plank",exRun:"run"}[e.target.id];
+  if(ex){state.exclude=e.target.checked?[...new Set(state.exclude.concat([ex]))]:state.exclude.filter(x=>x!==ex);render();save()}
+  if(e.target.id==="share"){state.share=e.target.checked;save()}
+});
+render();
+(async()=>{
+  const m=await VLA.me();
+  if(!m.user){$("signin").hidden=!!m.offline;$("shareWrap").hidden=true;$("status").textContent="Results save on this phone.";return}
+  acct=m.user.name;mode="server";
+  try{const r=await VLA.api("/api/state/pft");
+    if(r.data){state=Object.assign({age:"26-30",exclude:[],share:true,entries:[]},r.data);try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){};render()}
+    else if(state.entries.length)save();
+    $("status").textContent=`Saved to your account (${acct}).`}catch(e){$("status").textContent="Couldn't load your account; results save on this phone."}
+  loadGroup();
+})();
+}
+</script>
+</body></html>
