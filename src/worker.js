@@ -41,6 +41,37 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coach_links (
      token TEXT PRIMARY KEY,
      user_id INTEGER NOT NULL UNIQUE)`,
+  `CREATE TABLE IF NOT EXISTS leaders (user_id INTEGER PRIMARY KEY)`,
+  `CREATE TABLE IF NOT EXISTS books (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     title TEXT NOT NULL,
+     author TEXT NOT NULL DEFAULT '',
+     status TEXT NOT NULL DEFAULT 'current',
+     started_on TEXT, target_on TEXT, finished_on TEXT,
+     created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS readings (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     book_id INTEGER NOT NULL,
+     label TEXT NOT NULL,
+     due_on TEXT,
+     notes TEXT NOT NULL DEFAULT '',
+     created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS reading_done (
+     reading_id INTEGER NOT NULL,
+     user_id INTEGER NOT NULL,
+     PRIMARY KEY (reading_id, user_id))`,
+  `CREATE TABLE IF NOT EXISTS posts (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     book_id INTEGER NOT NULL,
+     reading_id INTEGER,
+     parent_id INTEGER,
+     user_id INTEGER NOT NULL,
+     kind TEXT NOT NULL DEFAULT 'thought',
+     page TEXT NOT NULL DEFAULT '',
+     body TEXT NOT NULL,
+     starred INTEGER NOT NULL DEFAULT 0,
+     created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE INDEX IF NOT EXISTS posts_book ON posts (book_id, id)`,
   `CREATE TABLE IF NOT EXISTS login_fails (
      name_key TEXT NOT NULL,
      at INTEGER NOT NULL)`,
@@ -50,6 +81,11 @@ let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady) return;
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  // First book, so the reading page isn't empty on day one. Leaders can edit it.
+  if (!(await env.DB.prepare(`SELECT 1 FROM books LIMIT 1`).first())) {
+    await env.DB.prepare(`INSERT INTO books (title, author, status, started_on, target_on, finished_on) VALUES (?, ?, 'finished', '2026-09-01', '2026-11-10', '2026-11-10')`)
+      .bind("The Soul of the Apostolate", "Dom Jean-Baptiste Chautard, O.C.S.O.").run();
+  }
   schemaReady = true;
 }
 
@@ -81,8 +117,10 @@ const nameKey = (name) => name.trim().toLowerCase().replace(/\s+/g, " ");
 const cleanName = (name) => String(name || "").trim().replace(/\s+/g, " ");
 const pairKey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
+// Secure is left off only for plain-http local development (Safari refuses Secure cookies on http://localhost).
+let secureCookies = true;
 function cookie(token, maxAge) {
-  return `vla_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+  return `vla_session=${token}; Path=/; HttpOnly;${secureCookies ? " Secure;" : ""} SameSite=Lax; Max-Age=${maxAge}`;
 }
 function readToken(request) {
   const c = request.headers.get("cookie") || "";
@@ -147,6 +185,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    secureCookies = !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname));
     if (!env.DB) return fail(500, "The database isn't connected yet.");
     await ensureSchema(env);
 
@@ -303,6 +342,9 @@ export default {
         return json({ members });
       }
 
+      // ---- reading group ----
+      if (path.startsWith("/api/reading")) return await readingApi(env, user, path, method, request, url);
+
       // ---- partners ----
       if (path === "/api/partner/request" && method === "POST") {
         const b = await readBody(request);
@@ -388,4 +430,152 @@ async function pair(env, a, b) {
     env.DB.prepare(`UPDATE users SET partner_id = ? WHERE id = ?`).bind(a, b),
     env.DB.prepare(`DELETE FROM partner_requests WHERE from_id IN (?, ?) OR to_id IN (?, ?)`).bind(a, b, a, b),
   ]);
+}
+
+// ---------------- Reading group ----------------
+const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const optDate = (s) => (isDate(s) ? s : null);
+const str = (s, max) => String(s ?? "").trim().slice(0, max);
+const KINDS = ["thought", "question", "quote"];
+
+async function isLeader(env, user) {
+  if (user.is_admin) return true;
+  return !!(await env.DB.prepare(`SELECT 1 FROM leaders WHERE user_id = ?`).bind(user.id).first());
+}
+
+async function readingApi(env, user, path, method, request, url) {
+  const leader = await isLeader(env, user);
+  const needLeader = () => (leader ? null : fail(403, "Only reading leaders can do that."));
+
+  if (path === "/api/reading" && method === "GET") {
+    const books = (await env.DB.prepare(`SELECT * FROM books ORDER BY CASE status WHEN 'current' THEN 0 WHEN 'upcoming' THEN 1 ELSE 2 END, COALESCE(started_on, created_at) DESC`).all()).results;
+    const members = (await env.DB.prepare(
+      `SELECT u.id, u.name, u.is_admin, (l.user_id IS NOT NULL) AS lead FROM users u LEFT JOIN leaders l ON l.user_id = u.id ORDER BY u.name_key`
+    ).all()).results.map((m) => ({ id: m.id, name: m.name, leader: !!(m.is_admin || m.lead), admin: !!m.is_admin }));
+    return json({ me: { id: user.id, leader, admin: !!user.is_admin }, books, members });
+  }
+
+  const bm = path.match(/^\/api\/reading\/book\/(\d+)$/);
+  if (bm && method === "GET") {
+    const id = Number(bm[1]);
+    const book = await env.DB.prepare(`SELECT * FROM books WHERE id = ?`).bind(id).first();
+    if (!book) return fail(404, "No such book.");
+    const readings = (await env.DB.prepare(`SELECT * FROM readings WHERE book_id = ? ORDER BY COALESCE(due_on, created_at), id`).bind(id).all()).results;
+    const done = (await env.DB.prepare(
+      `SELECT d.reading_id, u.id AS user_id, u.name FROM reading_done d JOIN readings r ON r.id = d.reading_id JOIN users u ON u.id = d.user_id WHERE r.book_id = ? ORDER BY u.name_key`
+    ).bind(id).all()).results;
+    const posts = (await env.DB.prepare(
+      `SELECT p.id, p.reading_id, p.parent_id, p.kind, p.page, p.body, p.starred, p.created_at, p.user_id, u.name FROM posts p JOIN users u ON u.id = p.user_id WHERE p.book_id = ? ORDER BY p.id`
+    ).bind(id).all()).results;
+    return json({
+      book,
+      readings: readings.map((r) => ({ ...r, done: done.filter((d) => d.reading_id === r.id).map((d) => ({ id: d.user_id, name: d.name })) })),
+      posts: posts.map((p) => ({ ...p, starred: !!p.starred, mine: p.user_id === user.id, at: p.created_at + "Z" })),
+    });
+  }
+
+  if (path === "/api/reading/book" && method === "POST") {
+    const no = needLeader(); if (no) return no;
+    const b = await readBody(request);
+    const title = str(b && b.title, 200);
+    if (!title) return fail(400, "Give the book a title.");
+    const status = ["current", "upcoming", "finished"].includes(b.status) ? b.status : "current";
+    const r = await env.DB.prepare(`INSERT INTO books (title, author, status, started_on, target_on) VALUES (?, ?, ?, ?, ?)`)
+      .bind(title, str(b.author, 200), status, optDate(b.started_on), optDate(b.target_on)).run();
+    return json({ ok: true, id: r.meta.last_row_id });
+  }
+  if (bm && method === "POST") {
+    const no = needLeader(); if (no) return no;
+    const b = await readBody(request);
+    if (!b) return fail(400, "Bad request.");
+    const cur = await env.DB.prepare(`SELECT * FROM books WHERE id = ?`).bind(Number(bm[1])).first();
+    if (!cur) return fail(404, "No such book.");
+    const status = ["current", "upcoming", "finished"].includes(b.status) ? b.status : cur.status;
+    const finished = status === "finished" ? (optDate(b.finished_on) || cur.finished_on || new Date().toISOString().slice(0, 10)) : null;
+    await env.DB.prepare(`UPDATE books SET title = ?, author = ?, status = ?, started_on = ?, target_on = ?, finished_on = ? WHERE id = ?`)
+      .bind(str(b.title ?? cur.title, 200) || cur.title, str(b.author ?? cur.author, 200), status,
+        b.started_on !== undefined ? optDate(b.started_on) : cur.started_on, b.target_on !== undefined ? optDate(b.target_on) : cur.target_on, finished, cur.id).run();
+    return json({ ok: true });
+  }
+
+  if (path === "/api/reading/assign" && method === "POST") {
+    const no = needLeader(); if (no) return no;
+    const b = await readBody(request);
+    const label = str(b && b.label, 200);
+    if (!label || !Number(b.book_id)) return fail(400, "Say what to read, e.g. \"Part 4, ch. 2–3\".");
+    const r = await env.DB.prepare(`INSERT INTO readings (book_id, label, due_on) VALUES (?, ?, ?)`).bind(Number(b.book_id), label, optDate(b.due_on)).run();
+    return json({ ok: true, id: r.meta.last_row_id });
+  }
+  const am = path.match(/^\/api\/reading\/assign\/(\d+)$/);
+  if (am && method === "POST") {
+    const no = needLeader(); if (no) return no;
+    const b = await readBody(request);
+    const cur = await env.DB.prepare(`SELECT * FROM readings WHERE id = ?`).bind(Number(am[1])).first();
+    if (!cur || !b) return fail(404, "No such reading.");
+    await env.DB.prepare(`UPDATE readings SET label = ?, due_on = ?, notes = ? WHERE id = ?`)
+      .bind(str(b.label ?? cur.label, 200) || cur.label, b.due_on !== undefined ? optDate(b.due_on) : cur.due_on, str(b.notes ?? cur.notes, 8000), cur.id).run();
+    return json({ ok: true });
+  }
+  if (am && method === "DELETE") {
+    const no = needLeader(); if (no) return no;
+    const id = Number(am[1]);
+    await env.DB.batch([
+      env.DB.prepare(`DELETE FROM readings WHERE id = ?`).bind(id),
+      env.DB.prepare(`DELETE FROM reading_done WHERE reading_id = ?`).bind(id),
+      env.DB.prepare(`UPDATE posts SET reading_id = NULL WHERE reading_id = ?`).bind(id),
+    ]);
+    return json({ ok: true });
+  }
+
+  if (path === "/api/reading/done" && method === "POST") {
+    const b = await readBody(request);
+    const rid = b && Number(b.reading_id);
+    if (!rid) return fail(400, "Bad request.");
+    if (b.done) await env.DB.prepare(`INSERT OR IGNORE INTO reading_done (reading_id, user_id) VALUES (?, ?)`).bind(rid, user.id).run();
+    else await env.DB.prepare(`DELETE FROM reading_done WHERE reading_id = ? AND user_id = ?`).bind(rid, user.id).run();
+    return json({ ok: true });
+  }
+
+  if (path === "/api/reading/post" && method === "POST") {
+    const b = await readBody(request);
+    const body = str(b && b.body, 4000);
+    if (!body) return fail(400, "Write something first.");
+    const book = await env.DB.prepare(`SELECT id FROM books WHERE id = ?`).bind(Number(b.book_id)).first();
+    if (!book) return fail(404, "No such book.");
+    let parent = null, readingId = Number(b.reading_id) || null;
+    if (b.parent_id) {
+      parent = await env.DB.prepare(`SELECT id, reading_id, parent_id FROM posts WHERE id = ? AND book_id = ?`).bind(Number(b.parent_id), book.id).first();
+      if (!parent) return fail(404, "That post is gone.");
+      if (parent.parent_id) parent = { id: parent.parent_id, reading_id: parent.reading_id };
+      readingId = parent.reading_id;
+    }
+    await env.DB.prepare(`INSERT INTO posts (book_id, reading_id, parent_id, user_id, kind, page, body) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .bind(book.id, readingId, parent ? parent.id : null, user.id, KINDS.includes(b.kind) ? b.kind : "thought", str(b.page, 40), body).run();
+    return json({ ok: true });
+  }
+  const pm = path.match(/^\/api\/reading\/post\/(\d+)(\/star)?$/);
+  if (pm && method === "POST" && pm[2]) {
+    const no = needLeader(); if (no) return no;
+    await env.DB.prepare(`UPDATE posts SET starred = 1 - starred WHERE id = ?`).bind(Number(pm[1])).run();
+    return json({ ok: true });
+  }
+  if (pm && method === "DELETE" && !pm[2]) {
+    const p = await env.DB.prepare(`SELECT user_id FROM posts WHERE id = ?`).bind(Number(pm[1])).first();
+    if (!p) return json({ ok: true });
+    if (p.user_id !== user.id && !leader) return fail(403, "You can only delete your own posts.");
+    await env.DB.prepare(`DELETE FROM posts WHERE id = ? OR parent_id = ?`).bind(Number(pm[1]), Number(pm[1])).run();
+    return json({ ok: true });
+  }
+
+  if (path === "/api/reading/leader" && method === "POST") {
+    if (!user.is_admin) return fail(403, "Only the admin can change leaders.");
+    const b = await readBody(request);
+    const id = b && Number(b.user_id);
+    if (!id) return fail(400, "Bad request.");
+    if (b.on) await env.DB.prepare(`INSERT OR IGNORE INTO leaders (user_id) VALUES (?)`).bind(id).run();
+    else await env.DB.prepare(`DELETE FROM leaders WHERE user_id = ?`).bind(id).run();
+    return json({ ok: true });
+  }
+
+  return fail(404, "Not found.");
 }

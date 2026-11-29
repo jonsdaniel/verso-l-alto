@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#18454a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Reading">
+    <link rel="apple-touch-icon" href="/icons/reading-180.png">
+    <link rel="icon" type="image/png" href="/icons/reading-180.png">
+    <title>Reading · Verso l'Alto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* VOICE: a study group's table: thoughtful, unhurried, friendly
+   IDEA: the margins of a shared book, where each man leaves a note for Tuesday
+   PICTURE: the current book as a cloth-bound spine card with this week's reading on it
+   COLOUR and TYPE: deep teal cloth, paper white, gilt accent; Cormorant Garamond + Source Sans 3
+   LAYOUT: band with the book, this week's reading, the discussion, past books, leader tools */
+        
+        :root {
+            color-scheme: light dark;
+            --bg: light-dark(#ffffff, #0e1b1d);
+            --ink: light-dark(#152628, #e8f1f1);
+            --mute: light-dark(#5a6b6d, #9fb2b4);
+            --card: light-dark(#f1f6f6, #16282b);
+            --line: light-dark(#d6e2e2, #29403f);
+            --cloth: #18454a;
+            --gilt: #d9a441;
+            --act: light-dark(#18454a, #7cc4c9)
+        }
+        
+        :root[data-theme=light] {
+            color-scheme: light
+        }
+        
+        :root[data-theme=dark] {
+            color-scheme: dark
+        }
+        
+        * {
+            box-sizing: border-box;
+            min-width: 0
+        }
+        
+        [hidden] {
+            display: none!important
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.55 "Source Sans 3", system-ui, sans-serif;
+            overflow-x: clip
+        }
+        
+        .band {
+            background: var(--cloth);
+            color: #f2f6f6;
+            padding: 22px max(5vw, 18px) 26px
+        }
+        
+        .wrap {
+            max-width: 620px;
+            margin: 0 auto
+        }
+        
+        .home {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            margin: -10px 0 2px;
+            color: #cfe1e2;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px
+        }
+        
+        .kicker {
+            margin: 0;
+            color: #cfe1e2;
+            font-size: 15px
+        }
+        
+        h1 {
+            font: 700 clamp(30px, 8vw, 42px)/1.05 "Cormorant Garamond", Georgia, serif;
+            margin: 4px 0 0;
+            text-wrap: balance
+        }
+        
+        .by {
+            margin: 4px 0 0;
+            color: #cfe1e2;
+            font-style: italic;
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 20px
+        }
+        
+        .pill {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 1.5px solid var(--gilt);
+            color: var(--gilt);
+            font-weight: 700;
+            font-size: 13px
+        }
+        
+        .dates {
+            margin: 8px 0 0;
+            color: #cfe1e2;
+            font-size: 14px
+        }
+        
+        h2 {
+            font: 700 25px/1.1 "Cormorant Garamond", Georgia, serif;
+            margin: 0 0 10px
+        }
+        
+        .sec {
+            padding: 20px max(5vw, 18px)
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 14px 16px
+        }
+        
+        .muted {
+            color: var(--mute)
+        }
+        
+        .wk b {
+            font-size: 18px
+        }
+        
+        .btn {
+            min-height: 44px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--act);
+            color: light-dark(#fff, #0e1b1d);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer
+        }
+        
+        .ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1.5px solid var(--line)
+        }
+        
+        .on {
+            background: var(--gilt);
+            color: #1d1606
+        }
+        
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--gilt);
+            outline-offset: 2px
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            font: inherit;
+            font-size: 16px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--line);
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 44px
+        }
+        
+        textarea {
+            min-height: 90px;
+            resize: vertical
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 15px;
+            margin: 10px 0 4px
+        }
+        
+        .two {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px
+        }
+        
+        .seg {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+        
+        .seg button {
+            min-height: 40px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: var(--bg);
+            color: var(--ink);
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer
+        }
+        
+        .seg button[aria-pressed=true] {
+            background: var(--act);
+            border-color: var(--act);
+            color: light-dark(#fff, #0e1b1d)
+        }
+        
+        .post {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .post .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            align-items: center;
+            font-size: 13px;
+            color: var(--mute)
+        }
+        
+        .post .meta b {
+            color: var(--ink);
+            font-size: 15px
+        }
+        
+        .tag {
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--card);
+            font-weight: 600;
+            color: var(--act)
+        }
+        
+        .tag.star {
+            background: var(--gilt);
+            color: #1d1606
+        }
+        
+        .post p {
+            margin: 4px 0 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere
+        }
+        
+        .post.quote p {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 20px;
+            font-style: italic;
+            border-left: 3px solid var(--gilt);
+            padding-left: 12px
+        }
+        
+        .acts {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 4px
+        }
+        
+        .acts button {
+            background: none;
+            border: 0;
+            color: var(--mute);
+            font: inherit;
+            font-size: 14px;
+            min-height: 36px;
+            padding: 0 6px;
+            cursor: pointer
+        }
+        
+        .replies {
+            margin: 6px 0 0 14px;
+            padding-left: 12px;
+            border-left: 2px solid var(--line)
+        }
+        
+        .replies .post {
+            border-bottom: 0;
+            padding: 8px 0
+        }
+        
+        .done-names {
+            font-size: 14px;
+            color: var(--mute);
+            margin: 6px 0 0
+        }
+        
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            min-height: 48px;
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .err {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: light-dark(#fdecea, #3a1f24);
+            color: light-dark(#8a2b1e, #ffc9bf);
+            margin: 8px 0
+        }
+        
+        details {
+            border-top: 1px solid var(--line);
+            padding-top: 6px
+        }
+        
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            min-height: 44px;
+            display: flex;
+            align-items: center
+        }
+        
+        .books a {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 52px;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            color: inherit;
+            text-decoration: none
+        }
+        
+        .books a[aria-current=true] b {
+            color: var(--act)
+        }
+    </style>
+</head>
+
+<body>
+    <header class="band">
+        <div class="wrap">
+            <a class="home" href="/">← Verso l'Alto</a>
+            <p class="kicker">Reading group · Tuesdays</p>
+            <h1 id="title">Reading</h1>
+            <p class="by" id="author"></p>
+            <span class="pill" id="status" hidden></span>
+            <p class="dates" id="dates"></p>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="sec" id="signedOut" hidden>
+            <div class="card">
+                <p style="margin-top:0">Sign in to see the reading and join the discussion.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="/login/?next=/reading/">Sign in or create account</a></div>
+        </section>
+        <div id="app" hidden>
+            <section class="sec" id="weekSec"></section>
+            <section class="sec" style="padding-top:0">
+                <h2>Discussion</h2>
+                <div class="seg" id="filter" role="group" aria-label="Show"></div>
+                <form class="card" id="postForm" style="margin-top:12px">
+                    <div class="seg" id="kind" role="group" aria-label="Type">
+                        <button type="button" data-k="thought" aria-pressed="true">Thought</button><button type="button" data-k="question" aria-pressed="false">Question for Tuesday</button><button type="button" data-k="quote" aria-pressed="false">Quote</button>
+                    </div>
+                    <label for="body" id="bodyLabel">Your thought</label>
+                    <textarea id="body" maxlength="4000" placeholder="What struck you?"></textarea>
+                    <div class="two">
+                        <div><label for="page">Page or chapter <span class="muted" style="font-weight:400">(optional)</span></label><input id="page" maxlength="40" placeholder="e.g. p. 112"></div>
+                        <div><label for="sect">For</label><select id="sect"></select></div>
+                    </div>
+                    <p class="err" id="postErr" hidden></p>
+                    <button class="btn" type="submit" style="margin-top:12px">Post</button>
+                </form>
+                <div id="posts" style="margin-top:8px"></div>
+            </section>
+            <section class="sec" style="padding-top:0">
+                <h2>Books</h2>
+                <div class="books" id="books"></div>
+            </section>
+            <section class="sec" style="padding-top:0" id="leadSec" hidden>
+                <details>
+                    <summary>Leader tools</summary>
+                    <p class="muted" style="margin:0;font-size:14px">Set this week's reading, write meeting notes, and change the book.</p>
+                    <form id="assignForm"><label for="aLabel">Next reading</label><input id="aLabel" maxlength="200" placeholder="e.g. Part 5, ch. 1–2">
+                        <label for="aDue">Meeting (Tuesday)</label><input id="aDue" type="date"><button class="btn" style="margin-top:10px" type="submit">Add reading</button></form>
+                    <div id="assignList" style="margin-top:10px"></div>
+                    <form id="bookForm" style="margin-top:16px">
+                        <p style="margin:0;font-weight:600" id="bookFormTitle">This book</p>
+                        <label for="bTitle">Title</label><input id="bTitle" maxlength="200"><label for="bAuthor">Author</label><input id="bAuthor" maxlength="200">
+                        <div class="two">
+                            <div><label for="bStart">Started</label><input id="bStart" type="date"></div>
+                            <div><label for="bTarget">Finish by</label><input id="bTarget" type="date"></div>
+                        </div>
+                        <label for="bStatus">Status</label><select id="bStatus"><option value="current">Current</option><option value="upcoming">Upcoming</option><option value="finished">Finished (discussion stays open)</option></select>
+                        <span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" type="submit">Save book</button><button class="btn ghost" type="button" id="newBook">Start a new book</button></span></form>
+                    <div id="leadersBox" hidden style="margin-top:16px">
+                        <p style="margin:0;font-weight:600">Reading leaders</p>
+                        <p class="muted" style="margin:0 0 4px;font-size:14px">Leaders can set books and readings. You're the admin.</p>
+                        <div id="leaders"></div>
+                    </div>
+                    <p class="err" id="leadErr" hidden></p>
+                </details>
+            </section>
+        </div>
+    </main>
+    <script src="/app.js"></script>
+    <script>
+        {
+            const $ = id => document.getElementById(id),
+                esc = VLA.esc;
+            let ME = null,
+                ALL = null,
+                bookId = null,
+                DATA = null,
+                filter = "all",
+                kind = "thought",
+                replyTo = null,
+                newBookMode = false,
+                pollT = null;
+            const fmtD = s => s ? new Date(s + "T12:00").toLocaleDateString("en-US", {
+                weekday: "short",
+                month: "short",
+                day: "numeric"
+            }) : "";
+            const ago = iso => {
+                const d = new Date(iso),
+                    s = (Date.now() - d) / 1000;
+                if (s < 90) return "just now";
+                if (s < 3600) return Math.round(s / 60) + "m ago";
+                if (s < 86400) return Math.round(s / 3600) + "h ago";
+                return d.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric"
+                })
+            };
+
+            function err(id, x) {
+                const e = $(id);
+                e.textContent = x ? x.error || x : "";
+                e.hidden = !x
+            }
+            async function loadAll() {
+                const m = await VLA.me();
+                if (!m.user) {
+                    $("signedOut").hidden = false;
+                    $("title").textContent = "Reading group";
+                    return
+                }
+                ALL = await VLA.api("/api/reading");
+                ME = ALL.me;
+                $("app").hidden = false;
+                $("leadSec").hidden = !ME.leader;
+                $("leadersBox").hidden = !ME.admin;
+                const want = +new URLSearchParams(location.search).get("book");
+                bookId = (ALL.books.find(b => b.id === want) || ALL.books[0] || {}).id || null;
+                await loadBook();
+                if (!pollT) pollT = setInterval(() => {
+                    if (!document.hidden && bookId) loadBook(true)
+                }, 30000);
+            }
+            async function loadBook(quiet) {
+                if (!bookId) {
+                    $("title").textContent = "Between books";
+                    $("weekSec").innerHTML = `<p class="muted">No book yet. A leader can start one in Leader tools.</p>`;
+                    renderBooks();
+                    renderLead();
+                    return
+                }
+                try {
+                    DATA = await VLA.api("/api/reading/book/" + bookId)
+                } catch (e) {
+                    return
+                }
+                render(quiet);
+            }
+
+            function thisWeek() {
+                const rs = DATA.readings,
+                    today = VLA.localDate();
+                return rs.find(r => r.due_on && r.due_on >= today) || rs[rs.length - 1] || null;
+            }
+
+            function render(quiet) {
+                const b = DATA.book;
+                $("title").textContent = b.title;
+                $("author").textContent = b.author || "";
+                const st = $("status");
+                st.hidden = false;
+                st.textContent = b.status === "finished" ? "Finished · discussion open" : b.status === "upcoming" ? "Up next" : "Reading now";
+                $("dates").textContent = [b.started_on && `Started ${fmtD(b.started_on)}`, b.status !== "finished" && b.target_on && `finish by ${fmtD(b.target_on)}`, b.status === "finished" && b.finished_on && `finished ${fmtD(b.finished_on)}`].filter(Boolean).join(" · ");
+                const w = thisWeek();
+                if (w) {
+                    const mine = w.done.some(d => d.id === ME.id),
+                        fut = w.due_on && w.due_on >= VLA.localDate();
+                    $("weekSec").innerHTML = `<h2>${fut?"This week":"Last reading"}</h2><div class="card wk"><b>${esc(w.label)}</b><div class="muted">${w.due_on?`For ${fmtD(w.due_on)}`:""}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="btn ${mine?"on":"ghost"}" id="doneBtn" data-r="${w.id}" data-on="${mine?1:0}">${mine?"Read ✓":"I've read it"}</button><span class="muted" style="font-size:14px">${w.done.length} read so far</span></div>
+      ${w.done.length?`<p class="done-names">${w.done.map(d=>esc(d.name)).join(", ")}</p>`:""}
+      ${w.notes?`<details style="margin-top:10px"><summary>Meeting notes</summary><p style="white-space:pre-wrap;margin:0">${esc(w.notes)}</p></details>`:""}</div>`;
+  }else $("weekSec").innerHTML=b.status==="finished"?`<div class="card"><b>We finished this book.</b><p class="muted" style="margin:4px 0 0">Discussion stays open for now.</p></div>`:`<div class="card muted">No reading set yet. ${ME.leader?"Add one in Leader tools below.":"A leader will add this week's reading."}</div>`;
+  // filters
+  const fl=[["all","All"],["star","For the meeting"],["general","General"]].concat(DATA.readings.slice().reverse().map(r=>[String(r.id),r.label]));
+  if(!fl.some(f=>f[0]===filter))filter="all";
+  $("filter").innerHTML=fl.map(([k,l])=>`<button type="button" data-f="${esc(k)}" aria-pressed="${filter===k}">${esc(l)}</button>`).join("");
+  const sel=$("sect"),cur=sel.value;sel.innerHTML=`<option value="">General</option>`+DATA.readings.slice().reverse().map(r=>`<option value="${r.id}">${esc(r.label)}</option>`).join("");
+  sel.value=cur||(w&&b.status!=="finished"?String(w.id):"");
+  renderPosts();renderBooks();if(!quiet)renderLead();
+}
+function postHtml(p,isReply){
+  const kinds={question:"Question",quote:"Quote",thought:""};
+  const rd=DATA.readings.find(r=>r.id===p.reading_id);
+  return `<div class="post ${p.kind}" id="p${p.id}"><div class="meta"><b>${esc(p.name)}</b>${kinds[p.kind]?`<span class="tag">${kinds[p.kind]}</span>`:""}${p.starred?`<span class="tag star">For the meeting</span>`:""}${p.page?`<span>${esc(p.page)}</span>`:""}${!isReply&&rd?`<span>${esc(rd.label)}</span>`:""}<span>${ago(p.at)}</span></div>
+    <p>${esc(p.body)}</p><div class="acts">${!isReply?`<button data-reply="${p.id}">Reply</button>`:""}${ME.leader&&!isReply?`<button data-star="${p.id}">${p.starred?"Unmark":"Mark for meeting"}</button>`:""}${p.mine||ME.leader?`<button data-delp="${p.id}">Delete</button>`:""}</div>`;
+}
+function renderPosts(){
+  let top=DATA.posts.filter(p=>!p.parent_id);
+  if(filter==="star")top=top.filter(p=>p.starred);else if(filter==="general")top=top.filter(p=>!p.reading_id);else if(filter!=="all")top=top.filter(p=>String(p.reading_id)===filter);
+  top.sort((a,b)=>b.id-a.id);
+  $("posts").innerHTML=top.map(p=>{const reps=DATA.posts.filter(r=>r.parent_id===p.id);
+    return postHtml(p)+(reps.length?`<div class="replies">${reps.map(r=>postHtml(r,true)+"</div>").join("")}</div>`:"")+"</div>"}).join("")||`<p class="muted">Nothing here yet. Start the conversation.</p>`;
+}
+function renderBooks(){
+  $("books").innerHTML=(ALL.books||[]).map(b=>`<a href="?book=${b.id}" data-book="${b.id}" aria-current="${b.id===bookId}"><span><b>${esc(b.title)}</b><br><span class="muted" style="font-size:14px">${esc(b.author||"")}</span></span><span class="muted" style="font-size:14px;white-space:nowrap">${b.status==="finished"?"Finished":b.status==="upcoming"?"Up next":"Reading now"}</span></a>`).join("")||`<p class="muted">No books yet.</p>`;
+}
+function renderLead(){
+  if(!ME||!ME.leader)return;
+  const b=DATA&&!newBookMode?DATA.book:{};
+  $("bookFormTitle").textContent=newBookMode||!DATA?"New book":"This book";
+  $("bTitle").value=b.title||"";$("bAuthor").value=b.author||"";$("bStart").value=b.started_on||"";$("bTarget").value=b.target_on||"";$("bStatus").value=b.status||"current";
+  $("assignForm").hidden=!DATA||newBookMode;
+  $("assignList").innerHTML=DATA&&!newBookMode?DATA.readings.slice().reverse().map(r=>`<details><summary>${esc(r.label)}${r.due_on?` · ${fmtD(r.due_on)}`:""}</summary>
+    <label>Reading</label><input data-al="${r.id}" value="${esc(r.label)}"><label>Meeting</label><input type="date" data-ad="${r.id}" value="${r.due_on||""}">
+    <label>Meeting notes</label><textarea data-an="${r.id}" placeholder="Takeaways from the discussion">${esc(r.notes||"")}</textarea>
+    <span style="display:flex;gap:8px;margin:8px 0 10px"><button class="btn" data-asave="${r.id}">Save</button><button class="btn ghost" data-adel="${r.id}">Delete</button></span></details>`).join(""):"";
+  if(ME.admin)$("leaders").innerHTML=ALL.members.map(m=>`<div class="row"><span>${esc(m.name)}${m.admin?" <span class='muted'>(admin)</span>":""}</span>${m.admin?"":`<button class="btn ${m.leader?"on":"ghost"}" data-lead="${m.id}" data-on="${m.leader?0:1}">${m.leader?"Leader":"Make leader"}</button>`}</div>`).join("");
+}
+$("kind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;kind=b.dataset.k;for(const x of $("kind").children)x.setAttribute("aria-pressed",x===b);
+  $("bodyLabel").textContent=kind==="question"?"Your question":kind==="quote"?"The passage":"Your thought";$("body").placeholder=kind==="question"?"Something to talk through on Tuesday":kind==="quote"?"Copy the line that stood out":"What struck you?"});
+$("postForm").addEventListener("submit",async e=>{e.preventDefault();err("postErr");const body=$("body").value.trim();if(!body)return;
+  try{await VLA.api("/api/reading/post",{method:"POST",body:{book_id:bookId,reading_id:+$("sect").value||null,parent_id:null,kind,page:$("page").value,body}});$("body").value="";$("page").value="";await loadBook(true)}catch(x){err("postErr",x)}});
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  const f=t.closest("[data-f]");if(f){filter=f.dataset.f;render(true);return}
+  if(t.id==="doneBtn"){t.disabled=true;await VLA.api("/api/reading/done",{method:"POST",body:{reading_id:+t.dataset.r,done:t.dataset.on!=="1"}}).catch(()=>{});return loadBook(true)}
+  const rp=t.closest("[data-reply]");if(rp){const id=+rp.dataset.reply,host=$("p"+id);if(host.querySelector("form"))return;
+    const f2=document.createElement("form");f2.className="card";f2.style.marginTop="8px";f2.innerHTML=`<textarea maxlength="4000" placeholder="Reply"></textarea><span style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="submit">Reply</button><button class="btn ghost" type="button">Cancel</button></span>`;
+    host.appendChild(f2);f2.querySelector("textarea").focus();f2.querySelector(".ghost").onclick=()=>f2.remove();
+    f2.onsubmit=async ev=>{ev.preventDefault();const body=f2.querySelector("textarea").value.trim();if(!body)return;await VLA.api("/api/reading/post",{method:"POST",body:{book_id:bookId,parent_id:id,kind:"thought",body}}).catch(()=>{});loadBook(true)};return}
+  const st=t.closest("[data-star]");if(st){await VLA.api(`/api/reading/post/${st.dataset.star}/star`,{method:"POST",body:{}}).catch(()=>{});return loadBook(true)}
+  const dp=t.closest("[data-delp]");if(dp){if(!dp.dataset.sure){dp.dataset.sure=1;dp.textContent="Tap again to delete";return}await VLA.api(`/api/reading/post/${dp.dataset.delp}`,{method:"DELETE"}).catch(()=>{});return loadBook(true)}
+  const bk=t.closest("[data-book]");if(bk){e.preventDefault();bookId=+bk.dataset.book;history.replaceState(null,"","?book="+bookId);newBookMode=false;filter="all";await loadBook();return}
+  const as=t.closest("[data-asave]");if(as){const id=as.dataset.asave;err("leadErr");try{await VLA.api("/api/reading/assign/"+id,{method:"POST",body:{label:document.querySelector(`[data-al="${id}"]`).value,due_on:document.querySelector(`[data-ad="${id}"]`).value||null,notes:document.querySelector(`[data-an="${id}"]`).value}});as.textContent="Saved";loadBook(true)}catch(x){err("leadErr",x)}return}
+  const ad=t.closest("[data-adel]");if(ad){if(!ad.dataset.sure){ad.dataset.sure=1;ad.textContent="Tap again to delete";return}await VLA.api("/api/reading/assign/"+ad.dataset.adel,{method:"DELETE"}).catch(()=>{});return loadBook()}
+  const ld=t.closest("[data-lead]");if(ld){await VLA.api("/api/reading/leader",{method:"POST",body:{user_id:+ld.dataset.lead,on:ld.dataset.on==="1"}}).catch(x=>err("leadErr",x));ALL=await VLA.api("/api/reading");renderLead();return}
+  if(t.id==="newBook"){newBookMode=true;renderLead();$("bTitle").focus();return}
+});
+$("assignForm").addEventListener("submit",async e=>{e.preventDefault();err("leadErr");try{await VLA.api("/api/reading/assign",{method:"POST",body:{book_id:bookId,label:$("aLabel").value,due_on:$("aDue").value||null}});$("aLabel").value="";$("aDue").value="";await loadBook()}catch(x){err("leadErr",x)}});
+$("bookForm").addEventListener("submit",async e=>{e.preventDefault();err("leadErr");const body={title:$("bTitle").value,author:$("bAuthor").value,started_on:$("bStart").value||null,target_on:$("bTarget").value||null,status:$("bStatus").value};
+  try{if(newBookMode||!bookId){const r=await VLA.api("/api/reading/book",{method:"POST",body});bookId=r.id;newBookMode=false}else await VLA.api("/api/reading/book/"+bookId,{method:"POST",body});
+    ALL=await VLA.api("/api/reading");await loadBook()}catch(x){err("leadErr",x)}});
+// next Tuesday default for new readings
+{const d=new Date();d.setDate(d.getDate()+((2-d.getDay()+7)%7||7));$("aDue").value=VLA.localDate(d)}
+loadAll();
+}
+    </script>
+</body>
+
+</html>
